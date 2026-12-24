@@ -15,7 +15,7 @@ export const MECHS = {
     keys: { a: '四刀連撃（連打）', b: '投げナイフ', q: '回転ガード（押し続け）', e: '百舌の早贄（突進乱舞）', r: '胸バルカン（押し続け）' } },
   yodaka: { name: 'ヨダカ', cost: 300, code: 'YDK-13', role: '飛翔・鉤縄・奇襲', hp: 1500, spd: 34, turn: 6, poise: 46, r: 3.8, h: 16.5, color: '#ffb347',
     beats: ['kasasagi', 'mimizuku'], loses: ['suzume', 'mozu'], why: '鉤縄は防壁の横から相手を引きずり出す。砲撃機には空から降りる',
-    combo: { dmg: [27, 27, 54], wind: [.17, .14, .28], act: .09, rec: .15, end: .48, range: 14.5, st: 15 }, hook: { dmg: 80, cd: 3.6, speed: 215, st: 0, wind: .24 }, feather: { dmg: 19, air: 11, n: 5, cd: 1.5, cdAir: .36, speed: 175, st: 7 }, dive: { dmg: 225, wind: .5, cd: 12, range: 13, st: 120, h: 27 }, stoop: { dmg: 105, wind: .12, cd: 2.4, range: 12, st: 70, h: 17 }, fly: { climb: 14, glide: 5, h: 13, max: 46, up: 36, down: 42, move: 2.15, crash: 115, hurt: 110 },
+    combo: { dmg: [27, 27, 54], wind: [.17, .14, .28], act: .09, rec: .15, end: .48, range: 14.5, st: 15 }, hook: { dmg: 80, cd: 3.6, speed: 215, st: 0, wind: .24 }, feather: { dmg: 19, air: 11, n: 5, cd: 1.5, cdAir: .36, speed: 175, st: 7 }, dive: { dmg: 225, wind: .5, cd: 12, range: 13, st: 120, h: 27 }, stoop: { dmg: 105, wind: .12, cd: 2.4, range: 12, st: 70, h: 17 }, fly: { climb: 26, glide: 11, h: 13, max: 46, up: 36, down: 42, move: 2.15, crash: 115, hurt: 110 },
     keys: { a: '爪の三連撃（飛んでいる間は羽根弾）', b: '鉤縄で引き寄せ（飛んでいる間は急降下）', q: '飛ぶ・上昇（離すと滑空、C で下降）', e: '夜鷹落とし', r: '羽根弾' } },
   mimizuku: { name: 'ミミズク', cost: 350, code: 'MMZ-09', role: '四脚砲撃・全身ミサイル', hp: 1580, spd: 21, turn: 3.4, poise: 80, r: 5, h: 14, color: '#ff6a3c',
     beats: ['suzume', 'mozu'], loses: ['kasasagi', 'yodaka'], why: '射程と火力で鈍い相手を外から崩す。踏みつけで刀も寄せつけない',
