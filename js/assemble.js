@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const V = THREE.Vector3, PI = Math.PI, cp = a => new V(a[0], a[2], -a[1]);
 // 胴に付いているが「背中」に属する関節
 const BACK = { yodaka: n => /^H_/.test(n), mozu: n => /^H_HINGE_(004|005|006|011|012|013)$/.test(n) };
-const IN = { kasasagi: 1.9, suzume: 1.6, mozu: 2.4, yodaka: 1.8, mimizuku: 1.9, hashibiro: 2.15, arisui: 2.2 }, ARMIN = { kasasagi: 1.1, suzume: 1.1, mozu: 1.4, yodaka: 1.6, mimizuku: .4 };
+const IN = { kasasagi: 1.9, suzume: 1.6, mozu: 2.4, yodaka: 1.8, mimizuku: 1.9, hashibiro: 2.15, arisui: 2.2 }, ARMIN = { ougi: 1.0, kasasagi: 1.1, suzume: 1.1, mozu: 1.4, yodaka: 1.6, mimizuku: .4 };
 const met = (g, c = [.075, .08, .09], m = .85, r = .42, role = 0) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const n = g.attributes.position.count, C = new Float32Array(n * 3), R = new Float32Array(n * 3), O = new Float32Array(n); for (let i = 0; i < n; i++) { C.set(c, i * 3); R.set([m, r, 1], i * 3); O[i] = role; } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aMR', new THREE.BufferAttribute(R, 3)); g.setAttribute('aRole', new THREE.BufferAttribute(O, 1)); return g; };
 const lathe = (P, seg = 28) => new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 const STEEL = [.42, .43, .45], DARK = [.025, .027, .032];
@@ -34,12 +34,13 @@ export function assemble(b, T) {   // T[機体] = [読み込んだ形, 情報]
     if (k === 'mozu') { const d = base(k, n).sub(ra[n]); torso.add(put(k, 'arm2U' + s, 'torso', ra['arm2U' + s].clone().add(d))); for (const q of ['arm2L', 'hand2']) sub(k, q + s, C[k].m.bones[q + s][1], d); }
   }
   if (P.armR === 'suzume') for (const q of ['OW1', 'OW2', 'OW3']) { const o = C.suzume.n[q], p0 = o.position.clone().add(rest.suzume.torso).add(R.handR).sub(rest.suzume.handR); torso.add(o); o.position.copy(p0).sub(jt); }
-  const ER = { kasasagi: .6, suzume: .74, mozu: .78, yodaka: .7, mimizuku: .5, isuka: .62, hebikui: .66 }; for (const [U, p, k, e] of EL) { const q = Math.max(ER[P.sh], ER[k]) * .92; U.add(mesh([met(new THREE.SphereGeometry(q, 20, 14).translate(p.x, p.y, p.z), DARK, .6, .5), met(lathe([[q * .3, -q * 1.12], [q * .72, -q * 1.1], [q * .86, -q * .9], [q * .86, q * .9], [q * .72, q * 1.1], [q * .3, q * 1.12]]).rotateZ(PI / 2).translate(p.x, p.y, p.z)), met(new THREE.TorusGeometry(q * .56, q * .07, 8, 24).rotateY(PI / 2).translate(p.x + e * q * 1.08, p.y, p.z), [.16, .165, .18], 1, .4)])); }
+  const ER = { ougi: .60, kasasagi: .6, suzume: .74, mozu: .78, yodaka: .7, mimizuku: .5, isuka: .62, hebikui: .66 }; for (const [U, p, k, e] of EL) { const q = Math.max(ER[P.sh], ER[k]) * .92; U.add(mesh([met(new THREE.SphereGeometry(q, 20, 14).translate(p.x, p.y, p.z), DARK, .6, .5), met(lathe([[q * .3, -q * 1.12], [q * .72, -q * 1.1], [q * .86, -q * .9], [q * .86, q * .9], [q * .72, q * 1.1], [q * .3, q * 1.12]]).rotateZ(PI / 2).translate(p.x, p.y, p.z)), met(new THREE.TorusGeometry(q * .56, q * .07, 8, 24).rotateY(PI / 2).translate(p.x + e * q * 1.08, p.y, p.z), [.16, .165, .18], 1, .4)])); }
   root.updateMatrixWorld(true);
   // 背中
   const y0 = R.armUR.y, back = () => surf(torso, jt, p => Math.abs(p.x) < 1.9 && p.y > y0 - 2.2 && p.y < y0 + .4 && !(P.torso === 'kasasagi' && p.x < -1.5), p => p.z) ?? -2, meta = { bones: {}, hinges, bits: {}, off: null, src: P, mix: true, height: 0 };
   let bz = 0; if (B && !keepBack) {
     bz = back();
+    if (P.back === 'kakko' || P.back === 'pen') { const o = C[P.back].n.torso, r = rest[P.back].torso; for (const q of [...o.children]) if (/^(head|armU)/.test(q.name)) q.removeFromParent(); o.removeFromParent(); o.name = 'BK'; torso.add(o); o.position.set(0, r.y + y0 - rest[P.back].armUR.y - jt.y, r.z + bz + 2.15 - jt.z); meta.bk = o.position.toArray(); }
     if (P.back === 'yodaka') { const d = new V(0, y0 - rest.yodaka.armUR.y + .1, bz - (-2.05)); for (const w of wings) { const p0 = w.position.clone().add(rest.yodaka.torso).add(d); torso.add(w); w.position.copy(p0).sub(jt); } const y = 13.4 + d.y, z = bz;   // 主翼の付け根を抱える架台
       for (const e of [-1, 1]) X.push([met(tube([[e * .15, y - 1.5, z + .5], [e * .7, y - .7, z - .1], [e * 1.35, y + .1, z - .38], [e * 1.95, y + .9, z - .5]], .26), DARK, .6, .5)], [met(tube([[e * .1, y + .7, z + .4], [e * .8, y + .65, z - .2], [e * 1.8, y + .75, z - .5]], .17), STEEL, 1, .3)], [met(new THREE.SphereGeometry(.42, 18, 12).scale(1, 1, .7).translate(e * 1.75, y + .7, z - .5))]); X.push([met(lathe([[0, -.4], [.7, -.4], [.95, -.1], [.95, .15], [.6, .42], [0, .5]]).rotateX(-PI / 2).scale(1, 1.35, 1).translate(0, y - .3, z), [.075, .08, .09], .8, .45, 2)]); }
     if (P.back === 'mimizuku') {   // 砲は肩の低い側に載せ、背中から短い腕と油圧で支える
