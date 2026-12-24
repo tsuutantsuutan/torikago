@@ -5,12 +5,14 @@ export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const wrap = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 const NOIN = { mx: 0, mz: 0 };
 export function rng(seed) { let s = seed >>> 0 || 1; const f = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; Object.defineProperty(f, 's', { get: () => s, set: v => { s = v >>> 0; } }); return f; }
+// 4機以上は3機ずつの横列に並べる → [横, 後ろへの下がり]
+export const rows = (n, N) => { const r = n / 3 | 0, m = Math.min(3, N - r * 3); return [(n % 3 - (m - 1) / 2) * 26, r * 20]; };
 export class Sim {
   // a, b = 機体名か、機体名の配列（チーム戦）
   constructor(a, b, seed = 1, map = 'cage') {
     const T = [[a].flat(), [b].flat()]; this.map = MAPS[map] || ZONES[map] || RAIDS[map]; this.R = this.map.R; this.cover = this.map.cover;
     this.rnd = rng(seed); this.t = 0; this.shots = []; this.ev = []; this.sid = 1; this.over = null; this.limit = 120 + 45 * (Math.max(T[0].length, T[1].length) - 1); this.u = [];
-    T.forEach((L, team) => L.forEach((k, n) => { const x = (n - (L.length - 1) / 2) * 24 * (team ? -1 : 1), i = this.u.length; this.u.push(this.mk(i, k, team, x, team ? 45 : -45, team ? Math.PI : 0)); }));
+    T.forEach((L, team) => L.forEach((k, n) => { let x = (n - (L.length - 1) / 2) * 24 * (team ? -1 : 1), z = team ? 45 : -45, i = this.u.length; if (L.length > 3) { const [a, b] = rows(n, L.length); x = a * (team ? -1 : 1); z += b * (team ? 1 : -1); for (const [p, q, r] of this.cover) { const h = Math.hypot(x - p, z - q) || 1, m = r + 7; if (h < m) { x = p + (x - p) / h * m; z = q + (z - q) / h * m; } } } this.u.push(this.mk(i, k, team, x, z, team ? Math.PI : 0)); }));
   }
   mk(i, k, team, x, z, yaw) { return { i, k, team, d: MECHS[k], x, y: 0, z, yaw, vx: 0, vz: 0, hp: MECHS[k].hp, en: 100, enWait: 0, act: null, cd: {}, stun: 0, stun0: 1, hs: 0, db: 0, vy: 0, bb: 0, fd: 0, crash: false, noStun: 0, st: 0, dash: 0, inv: 0, dashCd: 0, guard: false, fly: false, siege: false, ow: 1, tick: 0, pull: 0, prev: {}, dealt: 0, tgt: -1 }; }
   boost() { return 1; }   // 拠点戦だけの巡航

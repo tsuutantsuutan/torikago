@@ -1,7 +1,8 @@
 // 部屋と通信。まず公開の中継所（MQTT）で相手を見つけ、できれば直結（WebRTC）に切り替える。直結できない回線でも中継のまま遊べる
 //  試験用: ?mock=80 で同じパソコンの中だけ（片道80ms）、?rtc=0 で直結を使わない
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock') ? +Q.get('mock') || 0 : -1, NORTC = Q.get('rtc') === '0';
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ROOT = 'tkg1/', ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ROOT = 'tkg2/', ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
+export const MAXP = 12;   // 1部屋の人数（部屋主もふくむ）
 const AB = 'ABCDEFGHJKLMNPQRTUVWXY346789', rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => AB[v % AB.length]).join('');
 export const okCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5), okName = s => String(s || '').replace(/[<>&"'`]/g, '').trim().slice(0, 8);
 const te = new TextEncoder(), td = new TextDecoder(), now = () => performance.now();
@@ -50,7 +51,7 @@ export class Net {
   // ---- 受ける
   got(to, s, l) { let m; try { m = JSON.parse(s); } catch { return; } if (!m || typeof m._f !== 'string' || m._f === this.id || m._f.length > 12) return; const key = m._f + m._k; if (this.seen.has(key)) return; this.seen.add(key); if (this.seen.size > 600) for (const q of this.seen) { this.seen.delete(q); if (this.seen.size < 300) break; } this.take(m._f, m, l); }
   take(id, m, l) {
-    if (!this.on) return; if (this.host && m.t === 'hi') { const nw = !this.peers.has(id); if (nw && this.peers.size >= 7) return this.relay(id, { t: 'full' }); const p = this.peer(id); p.last = now(); if (nw) { p.name = okName(m.name) || '名無し'; p.paint = m.paint; this.h.join(p); } this.relay(id, { t: 'yo' }); if (nw) this.offer(p); return; }
+    if (!this.on) return; if (this.host && m.t === 'hi') { const nw = !this.peers.has(id); if (nw && this.peers.size >= MAXP - 1) return this.relay(id, { t: 'full' }); const p = this.peer(id); p.last = now(); if (nw) { p.name = okName(m.name) || '名無し'; p.paint = m.paint; this.h.join(p); } this.relay(id, { t: 'yo' }); if (nw) this.offer(p); return; }
     if (!this.host && m.t === 'yo') { if (!this.joined) { this.joined = true; this.peer(id); this.h.join(this.peer(id)); } return; } if (!this.host && m.t === 'full') { this.close(true); return this.h.leave(null, '部屋がいっぱい'); }
     const p = this.peers.get(id); if (!p) return; p.last = now(); if (m.t === 'bye') return this.gone(p, 'bye'); if (m.t === 'p1') { const o = { t: 'p2', s: m.s, b: m.b }; if (m.b === 'd') this.send(id, o); else this.relay(this.host ? id : 'h', o, this.link.indexOf(l)); return; }
     if (m.t === 'p2') { const r = now() - m.s; if (m.b === 'd') p.rtt = p.rtt ? p.rtt * .7 + r * .3 : r; else { p.rt[m.b] = p.rt[m.b] ? p.rt[m.b] * .7 + r * .3 : r; let b = p.best; p.rt.forEach((v, i) => { if (this.link[i]?.ok && (!(this.link[b]?.ok) || !p.rt[b] || v < p.rt[b] * .8)) b = i; }); if (b !== p.best) p.best = b; if (this.far(id)) p.rtt = p.rt[b]; } return; }

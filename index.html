@@ -2,13 +2,15 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script><link rel="stylesheet" href="style.css"></head>
 <body class="menu"><canvas id="c"></canvas><canvas id="hc"></canvas>
 <main id="menu">
-<header id="top"><h1>鳥籠<span>TORIKAGO</span></h1><p id="brief"></p><div id="room" hidden></div><button id="net">ネット対戦</button><button id="medit">機体編集</button><button id="set">設定</button></header>
-<section id="left" class="pn"><h3>作戦</h3><div id="modes"></div><h3>戦場</h3><div id="maps"></div><div id="plan"></div><h3>敵の強さ</h3><div id="lvs" class="seg"></div></section>
+<header id="top"><h1>鳥籠<span>TORIKAGO</span></h1><p id="brief"></p><div id="room" hidden></div><button id="tutb">チュートリアル</button><button id="net">ネット対戦</button><button id="medit">機体編集</button><button id="set">設定</button></header>
+<section id="left" class="pn"><h3>作戦</h3><div id="modes"></div><div id="size" class="seg"></div><h3>戦場</h3><div id="maps"></div><div id="plan"></div><h3>敵の強さ</h3><div id="lvs" class="seg"></div></section>
 <section id="spec" class="pn"><div id="desc"></div></section>
 <div id="view"><div class="row" id="gim"></div><div class="row" id="foc"></div><p>ドラッグで回す・ホイールで寄る</p></div>
 <footer id="dock"><div id="squad"></div><div id="cards"></div><button id="go" class="go"><b>出撃</b><small></small></button></footer>
 <section id="el" class="pn"></section><section id="er" class="pn"></section><footer id="eb"></footer></main>
 <div id="msg"><span></span></div><div id="cine"><div id="cap"><b></b><span></span></div><div id="skip">クリックか Enter でとばす</div></div><div id="fade"></div><div id="fps" hidden></div>
+<div id="tut" hidden></div>
+<div id="first" class="dlg" hidden><section class="pn"><h2>はじめて乗る？</h2><p>歩き方から武器の使い方まで、動かしながら覚えられる。2〜3分で終わる。<br>あとからでも、上の「チュートリアル」で好きな機体を試せる。</p><div class="row"><button id="fgo" class="go">チュートリアルを始める</button><button id="fno">とばして格納庫へ</button></div></section></div>
 <div id="re" hidden><section class="pn"><header><div><small>撃墜された</small><h2>再出撃の準備</h2></div><output id="rt"></output></header><h3>乗る機体</h3><div id="rm"></div><h3>出る場所</h3><div id="rf"></div><p id="rn"></p></section></div>
 <div id="end" hidden><section class="pn"><h2 id="res"></h2><p id="why"></p><div id="tab"></div><div class="row"><button id="again" class="go">もう一度</button><button id="ephoto">撮影する</button><button id="back">格納庫へ戻る</button></div></section></div>
 <div id="pause" class="dlg" hidden><section class="pn pz"><h2>一時停止</h2><button id="presume" class="go">戦いに戻る</button><button id="pphoto">撮影モード（止めたまま眺める）</button><button id="pset">設定</button><button id="pquit">格納庫へ戻る</button></section></div>

@@ -86,3 +86,24 @@ body.intro #cine{display:block}#tab table{width:100%}
 #go.long b{font-size:19px;letter-spacing:.04em}
 .net.intro #skip{display:none}
 #maps span{display:grid;line-height:1.25;font-weight:700}#maps span small{font-size:11px;font-weight:400;color:var(--dim)}
+
+/* ---- 人数えらび・大人数の部屋 */
+#size{align-items:center;margin-bottom:6px}#size span{font-size:11.5px;color:var(--dim);padding-right:8px;white-space:nowrap;flex:none}
+#squad.big .sq>div{grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-auto-columns:auto}#squad.big .slot{padding-top:4px;padding-bottom:4px}#squad.big .bs>div{grid-template-columns:1fr}
+#room.many ul{flex-wrap:wrap;gap:2px 12px;max-height:46px}#room.many li small{display:none}#room.many li .ic{width:13px;height:13px}#room.many li b{font-size:11.5px}
+/* ---- チュートリアル */
+#tut{position:fixed;top:16px;left:50%;transform:translateX(-50%);width:min(560px,46vw);z-index:2;display:none}.fight #tut{display:block}.photo #tut,.end #tut,#tut[hidden]{display:none!important}#tut section{padding:12px 18px 11px;display:grid;gap:10px}#tut header{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:700;color:var(--am)}#tut ol{flex:1;display:flex;gap:3px;margin:0;padding:0;list-style:none}#tut li{flex:1;height:5px;background:#ebe7db24}#tut li.d{background:var(--am)}#tut li.n{background:var(--ink)}#tut output{font:700 14px var(--n);color:var(--ink)}
+.tm{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}.tm .ic{width:44px;height:44px;color:var(--am)}.tm h2{font-size:20px;font-weight:800;margin-bottom:3px}.tm p{font-size:12.5px;line-height:1.55}
+.tk{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}.tk span{display:flex;align-items:center;gap:6px}.tk em{font-style:normal;font-size:11.5px;color:var(--dim)}.tk i{font-style:normal;font-size:11px;color:var(--dim)}#tut kbd{font:700 15px/1 var(--n);color:#101415;background:var(--ink);padding:7px 11px;box-shadow:0 3px 0 #8d8a80;min-width:32px;text-align:center}
+.tb{position:relative;height:26px;background:#ebe7db1c;display:grid;align-items:center;padding:0 11px;font-size:12px}.tb i{position:absolute;inset:0;width:var(--v,0%);background:#ffb14a66;transition:width .12s}.tb b,.tb strong{position:relative;grid-area:1/1}.tb strong{display:none;color:#160b02}.ok .tb i{width:100%;background:var(--am)}.ok .tb b{display:none}.ok .tb strong{display:block}#tut footer{display:flex;justify-content:flex-end;gap:6px}#tut footer button{padding:5px 11px;font-size:11.5px}
+#first section{width:min(500px,92vw);padding:26px 28px 24px;display:grid;gap:16px}#first h2{font-size:27px;font-weight:800}#first p{line-height:1.75;color:var(--dim);font-size:13px}#first .row{flex-wrap:wrap}#first button{padding:14px 20px}#tutb{white-space:nowrap}
+#end.tut #tab{display:block}.ls{display:grid;grid-template-columns:1fr 1fr;gap:26px}.ls>div{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;min-width:250px}.ls>div>.ic{width:32px;height:32px;color:var(--am)}.ls h3{font-size:18px;font-weight:800;color:var(--ink)}.ls h3:before,.ls h3:after{display:none}.ls ul,.ls .go{grid-column:1/-1}.ls ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:12.5px}.ls li{display:flex;gap:9px;align-items:center}.ls li .ic{width:19px;height:19px;color:var(--dim)}.ls .go{padding:12px}
+@media(max-height:950px){#plan{display:none}}
+#tut section{grid-template-columns:1fr auto}#tut header,.tm,.tb{grid-column:1/-1}.tb{order:5}body:has(#tut:not([hidden])) #msg{top:32%}
+#room .cd,#room button{white-space:nowrap;flex:none}
+@media(max-width:820px){#top{height:auto;min-height:56px;flex-wrap:wrap;gap:8px 10px;padding:8px 12px}#room{order:9;flex:1 0 100%;flex-wrap:wrap;gap:8px 12px}#room ul{flex:1 0 100%;order:9;flex-wrap:wrap}}
+#left,#spec,.edit #er,.edit #el{scrollbar-width:thin;scrollbar-color:#ebe7db55 transparent}
+@media(min-width:821px){#menu:has(#squad.big) #view{bottom:232px}}
+@media(min-width:821px) and (max-width:1500px){#room.many li b{display:none}#room.many li .ic{width:17px;height:17px}#room.many ul{gap:3px 7px}}
+@media(max-width:1080px){#top{gap:14px}#room{gap:10px}}
+@media(min-width:821px) and (max-width:1500px){#room.many li div{display:none}#room.many ul{gap:4px 9px}}

@@ -3,6 +3,7 @@ import { MECHS, RAIDS, RAID as Q } from './data.js';
 import { Sim, clamp, wrap } from './sim.js';
 import { AI } from './ai.js';
 import { ZoneAI } from './zone.js';
+const GROW = .33;   // 4人目から1人ごとに、ボスの耐久を何割ふやすか
 export const K = 1.7;   // 模型の1目盛りが、戦場では何目盛りか
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ease = t => t * t * (3 - 2 * t), mixp = (a, b, k) => a + (b - a) * k;
 export const PART = [['legR', '右脚', 26, 7, 'leg', '右脚'], ['legL', '左脚', 26, 7, 'leg', '左脚'], ['head', 'とさか', 14, 7.5, 'head', 'とさか'], ['turR', '誘導弾の砲座', 13, 7, 'tur', '誘導弾'], ['turL', '連装砲', 13, 7, 'tur', '連装砲'], ['core', '胸の炉', 15, 8.5, 'core', '炉']];
@@ -13,8 +14,8 @@ export class Raid extends Sim {
   legList() { return this.u.filter(u => u.grp === 'leg'); }
   downed() { return this.legList().every(p => p.hp <= 0); }
   constructor(a, _, seed = 1, map = 'hearth', lv = 1) {
-    super(a, [], seed, map); this.map = RAIDS[map]; this.q = { ...Q, ...this.map.q }; this.R = this.map.R; this.cover = this.map.cover.map(c => [...c]); this.cov0 = [...this.cover]; this.raid = true; this.lv = lv; this.limit = Q.limit; this.lives = Q.lives; this.tele = []; this.waves = []; this.mis = []; this.tid = 1; this.n = this.u.length;
-    this.u.forEach((u, i) => { Object.assign(u, { x: (i ? (i === 1 ? -1 : 1) * 26 : 0), z: -112 + (i ? -4 : 0), yaw: 0, wait: 0, next: u.k, kills: 0, deaths: 0, brk: 0, total: 0, safe: 0 }); });
+    super(a, [], seed, map); this.map = RAIDS[map]; this.q = { ...Q, ...this.map.q }; const N = this.u.length, big = 1 + (N - 3) * GROW; if (N > 3) for (const k of ['boss', 'leg', 'tur', 'head', 'need']) this.q[k] = Math.round(this.q[k] * big); this.R = this.map.R; this.cover = this.map.cover.map(c => [...c]); this.cov0 = [...this.cover]; this.raid = true; this.lv = lv; this.limit = Q.limit; this.lives = this.lives0 = Q.lives + Math.max(0, N - 3) * 2; this.tele = []; this.waves = []; this.mis = []; this.tid = 1; this.n = this.u.length;
+    this.u.forEach((u, i) => { Object.assign(u, { x: [0, -26, 26, -52, 52, 0][i], z: -112 - [0, 4, 4, 8, 8, 22][i], yaw: 0, wait: 0, next: u.k, kills: 0, deaths: 0, brk: 0, total: 0, safe: 0 }); });
     const H = Q.bhp[lv]; this.B = { x: 0, z: 14, yaw: Math.PI, vx: 0, vz: 0, hp: this.q.boss * H, max: this.q.boss * H, phase: 0, act: null, gap: 1.2, down: 0, downT: 0, open: 0, tgt: 0, tgT: 0, last: '', tail: 0, flame: 0, fa: 0, run: 0, lean: 0, hot: 0, hd: { x: 0, y: 70, z: 0 }, hg: null, feet: this.mkFeet(), heat: 0, dead: 0 };
     for (const [k, name, h, r, g, sh] of this.parts) { const hp = (g === 'leg' ? this.q.leg : g === 'tur' ? this.q.tur : g === 'head' ? this.q.head : 1e9) * H; this.u.push({ part: k, grp: g, i: this.u.length, k: { leg: 'bleg', head: 'bhead', tur: 'btur', core: 'core' }[g], team: 1, x: 0, y: 0, z: 0, yaw: 0, vx: 0, vz: 0, hp, st: 0, stun: 0, act: null, cd: {}, prev: {}, dealt: 0, tgt: -1, en: 100, broke: false, d: { name, sh, h, r, hp, poise: 1e9, t: { armor: 1 }, m: {}, p: {}, beats: [], loses: [], color: '#ff7a2a' } }); }
     this.P = Object.fromEntries(this.u.slice(this.n).map(u => [u.part, u])); this.me = { i: this.P.head.i, team: 1, x: 0, z: 0, d: { t: {}, color: '#ff7a2a' }, dealt: 0 }; for (const f of this.B.feet) Object.assign(f, this.home(f)); this.place(9);

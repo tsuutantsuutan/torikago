@@ -1,18 +1,18 @@
 // 拠点戦の計算（描画なし）: 拠点の取り合い・戦力ゲージ・再出撃
 import { MECHS, RULE as Q } from './data.js';
-import { Sim, clamp, wrap } from './sim.js';
+import { Sim, clamp, wrap, rows } from './sim.js';
 import { AI } from './ai.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export class Zone extends Sim {
   constructor(a, b, seed = 1, map = 'ruins') {
-    super(a, b, seed, map); this.zone = true; this.limit = Q.limit; this.power = [Q.power, Q.power]; this.base = this.map.base.map(([x, z]) => ({ x, z }));
+    super(a, b, seed, map); this.zone = true; this.limit = Q.limit; this.size = Math.max(1, [a].flat().length / 4); this.pmax = Q.power * this.size; this.power = [this.pmax, this.pmax]; this.base = this.map.base.map(([x, z]) => ({ x, z }));
     // 拠点。foe() が「向かう先」としても返すので、機体と同じ形の値を持たせる。c: -1=味方 … +1=敵
     this.pts = this.map.pts.map(([name, x, z], i) => ({ point: true, i: -1 - i, n: i, name, k: 'point', team: -1, x, y: 0, z, vx: 0, vz: 0, hp: 1, st: 0, stun: 0, act: null, cd: {}, d: { name: '拠点' + name, h: 16, r: 3, hp: 1, poise: 1, beats: [], loses: [], color: '#e9e4d8' }, own: -1, c: 0, in: [0, 0], hot: false }));
-    for (const u of this.u) { const n = this.u.filter(q => q.team === u.team && q.i < u.i).length; Object.assign(u, this.mk(u.i, u.k, u.team, ...this.spot(u.team, -1, n)), { nav: [2, 1, 0, 1][n] }); if (u.team) u.nav = 2 - u.nav; this.head(u, 9); Object.assign(u, { kills: 0, deaths: 0, caps: 0, total: 0, free: false, calm: 9, hp0: u.hp, wait: 0, next: u.k, from: -1, safe: 0, run: 0 }); }
+    for (const u of this.u) { const n = this.u.filter(q => q.team === u.team && q.i < u.i).length; Object.assign(u, this.mk(u.i, u.k, u.team, ...this.spot(u.team, -1, n)), { nav: [2, 1, 0, 1][n % 4] }); if (u.team) u.nav = 2 - u.nav; this.head(u, 9); Object.assign(u, { kills: 0, deaths: 0, caps: 0, total: 0, free: false, calm: 9, hp0: u.hp, wait: 0, next: u.k, from: -1, safe: 0, run: 0 }); }
   }
   mk(...a) { const u = super.mk(...a); u.d = { ...u.d, hp: Math.round(u.d.hp * Q.hp) }; u.hp = u.d.hp; return u; }   // 取り合いを楽しめるよう、決闘より硬い
   // 出てくる場所。from=-1 は基地、0〜2 は拠点
-  spot(team, from, n) { const s = team ? 1 : -1, b = this.base[team], ox = (n - 1.5) * 24 * -s; if (from < 0) return [b.x + ox, b.z, team ? Math.PI : 0]; const p = this.pts[from]; return [p.x + ox * .5, p.z + s * 19, team ? Math.PI : 0]; }
+  spot(team, from, n) { const s = team ? 1 : -1, b = this.base[team], N = this.u.length / 2, [rx, rz] = N > 4 ? rows(n, N) : [(n - 1.5) * 24, 0], ox = rx * -s; if (from < 0) return [b.x + ox, b.z + rz * s, team ? Math.PI : 0]; const p = this.pts[from]; return [p.x + ox * .5, p.z + s * (19 + rz * .5), team ? Math.PI : 0]; }
   canFrom(team, from) { const p = this.pts[from]; return from < 0 || p.own === team && !p.in[1 - team]; }
   foes(u) { return this.u.filter(f => f.team !== u.team && f.hp > 0 && dist(f, u) < Q.keep); }
   foe(u) {
@@ -56,7 +56,7 @@ export class Zone extends Sim {
       if (Math.abs(p.c) >= 1 && Math.abs(c0) < 1) { const w = p.c > 0 ? 1 : 0; if (p.own !== w) { p.own = w; for (const u of this.u) if (u.team === w && u.hp > 0 && dist(u, p) < Q.r) u.caps++; this.emit('cap', { p: p.n, team: w }); } }
       if (p.own >= 0) held[p.own]++;
     }
-    for (const t of [0, 1]) this.power[t] = Math.max(0, this.power[t] - held[1 - t] * Q.drain * dt);
+    for (const t of [0, 1]) this.power[t] = Math.max(0, this.power[t] - held[1 - t] * Q.drain * this.size * dt);
     const [x, y] = this.power; if (x <= 0 || y <= 0 || this.t >= this.limit) { const w = Math.abs(x - y) < .5 ? -1 : x > y ? 0 : 1, by = this.u[this.by]; this.over = { win: w, by: by && by.team === w && by.hp > 0 ? by.i : this.u.find(u => u.team === w && u.hp > 0)?.i, t: this.t, time: x > 0 && y > 0 }; }
   }
 }
