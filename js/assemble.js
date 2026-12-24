@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const V = THREE.Vector3, PI = Math.PI, cp = a => new V(a[0], a[2], -a[1]);
 // 胴に付いているが「背中」に属する関節
 const BACK = { yodaka: n => /^H_/.test(n), mozu: n => /^H_HINGE_(004|005|006|011|012|013)$/.test(n) };
-const IN = { kasasagi: 1.9, suzume: 1.6, mozu: 2.4, yodaka: 1.8, mimizuku: 1.9 }, ARMIN = { kasasagi: 1.1, suzume: 1.1, mozu: 1.4, yodaka: 1.6, mimizuku: .4 };
+const IN = { kasasagi: 1.9, suzume: 1.6, mozu: 2.4, yodaka: 1.8, mimizuku: 1.9, hashibiro: 2.15, arisui: 2.2 }, ARMIN = { kasasagi: 1.1, suzume: 1.1, mozu: 1.4, yodaka: 1.6, mimizuku: .4 };
 const met = (g, c = [.075, .08, .09], m = .85, r = .42, role = 0) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const n = g.attributes.position.count, C = new Float32Array(n * 3), R = new Float32Array(n * 3), O = new Float32Array(n); for (let i = 0; i < n; i++) { C.set(c, i * 3); R.set([m, r, 1], i * 3); O[i] = role; } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aMR', new THREE.BufferAttribute(R, 3)); g.setAttribute('aRole', new THREE.BufferAttribute(O, 1)); return g; };
 const lathe = (P, seg = 28) => new THREE.LatheGeometry(P.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 const STEEL = [.42, .43, .45], DARK = [.025, .027, .032];
@@ -34,7 +34,7 @@ export function assemble(b, T) {   // T[機体] = [読み込んだ形, 情報]
     if (k === 'mozu') { const d = base(k, n).sub(ra[n]); torso.add(put(k, 'arm2U' + s, 'torso', ra['arm2U' + s].clone().add(d))); for (const q of ['arm2L', 'hand2']) sub(k, q + s, C[k].m.bones[q + s][1], d); }
   }
   if (P.armR === 'suzume') for (const q of ['OW1', 'OW2', 'OW3']) { const o = C.suzume.n[q], p0 = o.position.clone().add(rest.suzume.torso).add(R.handR).sub(rest.suzume.handR); torso.add(o); o.position.copy(p0).sub(jt); }
-  const ER = { kasasagi: .6, suzume: .74, mozu: .78, yodaka: .7, mimizuku: .5 }; for (const [U, p, k, e] of EL) { const q = Math.max(ER[P.sh], ER[k]) * .92; U.add(mesh([met(new THREE.SphereGeometry(q, 20, 14).translate(p.x, p.y, p.z), DARK, .6, .5), met(lathe([[q * .3, -q * 1.12], [q * .72, -q * 1.1], [q * .86, -q * .9], [q * .86, q * .9], [q * .72, q * 1.1], [q * .3, q * 1.12]]).rotateZ(PI / 2).translate(p.x, p.y, p.z)), met(new THREE.TorusGeometry(q * .56, q * .07, 8, 24).rotateY(PI / 2).translate(p.x + e * q * 1.08, p.y, p.z), [.16, .165, .18], 1, .4)])); }
+  const ER = { kasasagi: .6, suzume: .74, mozu: .78, yodaka: .7, mimizuku: .5, isuka: .62, hebikui: .66 }; for (const [U, p, k, e] of EL) { const q = Math.max(ER[P.sh], ER[k]) * .92; U.add(mesh([met(new THREE.SphereGeometry(q, 20, 14).translate(p.x, p.y, p.z), DARK, .6, .5), met(lathe([[q * .3, -q * 1.12], [q * .72, -q * 1.1], [q * .86, -q * .9], [q * .86, q * .9], [q * .72, q * 1.1], [q * .3, q * 1.12]]).rotateZ(PI / 2).translate(p.x, p.y, p.z)), met(new THREE.TorusGeometry(q * .56, q * .07, 8, 24).rotateY(PI / 2).translate(p.x + e * q * 1.08, p.y, p.z), [.16, .165, .18], 1, .4)])); }
   root.updateMatrixWorld(true);
   // 背中
   const y0 = R.armUR.y, back = () => surf(torso, jt, p => Math.abs(p.x) < 1.9 && p.y > y0 - 2.2 && p.y < y0 + .4 && !(P.torso === 'kasasagi' && p.x < -1.5), p => p.z) ?? -2, meta = { bones: {}, hinges, bits: {}, off: null, src: P, mix: true, height: 0 };
@@ -62,5 +62,6 @@ export function assemble(b, T) {   // T[機体] = [読み込んだ形, 情報]
   // 開閉する装甲
   const add = (k, f) => { for (const h in C[k].m.hinges) { const o = C[k].n[h], q = C[k].m.hinges[h]; if (!o || !f(h, q.bone)) continue; let r = o; while (r.parent) r = r.parent; if (r !== root) continue; const id = k + '~' + h; o.name = id; hinges[id] = { ...q, at: rest[k][q.bone], src: k }; } }; for (const k of use) add(k, () => true);
   for (const q in R) meta.bones[q] = [[R[q].x, -R[q].z, R[q].y], bones[q]]; if (P.back === 'kasasagi') meta.hk = { hand: rest.kasasagi.handR, dy: R.torso.y - rest.kasasagi.torso.y, d: R.handR.clone().sub(rest.kasasagi.handR) };
+  if (P.armL === 'hebikui') meta.segs = C.hebikui.m.segs;
   root.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(H.n.head); meta.height = top.max.y; meta.jet = { d: dT, bz: B && !keepBack ? bz : null }; return [root, meta];
 }

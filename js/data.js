@@ -47,3 +47,9 @@ export const RAIDS = {
     b: { id: 'gunkan', name: '軍艦鳥', kind: '六脚の艦', kana: 'グンカンドリ', tall: 86, ph: ['戦闘増速', '総員狂乱'], core: '赤い袋', open: '袋が落ちてきた　撃ち込め！', big: '大爆鳴', warn: '袋がふくらむ　廃船のかげへ', tip: '赤い袋に撃ち込めば止められる', brief: '六本脚の艦「軍艦鳥」を力を合わせて落とす。脚を3本折ると、腹の赤い袋ごと地面へ落ちる。脚の間へもぐるなら回転に注意。', how: [['bleg', '脚を3本折る', '腹の袋が落ちてくる'], ['btur', '砲と発射架を壊す', '砲撃が止まる'], ['bhead', '冠を壊す', '熱線が消える']], fire: ['#ff4a38', '#ffc8b0', '#ff8a70'], dust: '#6a665c' } },
 };
 export const RAID = { hp: 1.5, limit: 540, lives: 6, respawn: 6, safe: 3, boss: 54000, leg: 4300, tur: 3600, head: 8200, need: 2700, heal: .25, down: 11, dmg: [.8, 1.15, 2.1], gap: [1.15, .75, .3], bhp: [.82, 1, 1.25] };
+
+// 変形部品の持ち主（部品だけで、機体としては出てこない）。数値は胴・腕の耐久などの計算に使う
+for (const [k, v] of Object.entries({
+  isuka: { name: 'イスカ', hp: 1700, turn: 4.6, poise: 50, r: 3.8, spd: 30, color: '#ff6a3c' }, hebikui: { name: 'ヘビクイワシ', hp: 1500, turn: 5, poise: 45, r: 3.8, spd: 32, color: '#ff8a3c' },
+  hashibiro: { name: 'ハシビロコウ', hp: 2050, turn: 3.6, poise: 88, r: 4.2, spd: 25, color: '#ffc04a' }, arisui: { name: 'アリスイ', hp: 1560, turn: 6.4, poise: 56, r: 3.9, spd: 34, color: '#7dff8a' } })) Object.defineProperty(MECHS, k, { value: { ...v, part: true, beats: [], loses: [] }, enumerable: false, configurable: true, writable: true });
+export const FORM = { 1: { name: '大鋏：大剣', ic: 'sword' }, 2: { name: '大鋏：断ち鋏', ic: 'snip' }, 3: { name: '大鋏：レール砲', ic: 'rail' } };

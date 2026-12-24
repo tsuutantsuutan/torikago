@@ -11,6 +11,7 @@ export class FX {
     const rod = (r, L, m, r2 = r) => { const q = new THREE.CylinderGeometry(r2, r, L, 10, 1); q.rotateX(Math.PI / 2); return new THREE.Mesh(q, m); }, grp = (...a) => { const o = new THREE.Group(); a.forEach(x => o.add(x)); return o; };
     const kn = new THREE.BufferGeometry().setFromPoints([[0, 0, 2.2], [.42, 0, -.6], [0, .12, -.6], [-.42, 0, -.6], [0, -.12, -.6]].map(a => new V(...a))); kn.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1, 1, 4, 3, 1, 3, 2]); kn.computeVertexNormals();
     this.make = {
+      gold: () => grp(rod(.2, 17, glow('#fff0c0', 3.4)), rod(.62, 18, glow('#ff9a1c', 1, .36))),
       beam: () => grp(rod(.16, 17, glow('#9ffff4', 3.2)), rod(.5, 18, glow('#12d8c4', .9, .32))),
       bullet: () => grp(rod(.13, 5, glow('#ffd070', 4)), rod(.32, 6, glow('#ff7a20', .8, .35))),
       rail: () => grp(rod(.4, 34, glow('#fff0c8', 5)), rod(1.2, 36, glow('#ff8a28', 1.3, .4))),

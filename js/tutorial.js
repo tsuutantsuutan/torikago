@@ -27,7 +27,7 @@ export class Tutorial {
       add('着地', '押すと降りる。飛行中に続けて攻撃を受けると墜落するので、危ないときは早めに降りよう。', ['dn'], 'stomp', () => u.y < .5 && !u.fly ? 1 : 0, { goal: '地面に降りる' });
     }
     if (M.e) { let n = 0; add(`必殺技　${MOVES[M.e].s}`, '強いけれど、次に使えるまで時間がかかる。右下の武器の欄で残り時間が分かる。', ['e'], MOVES[M.e].ic, (I, ev) => { n += ev.some(e => e.t === 'act' && e.u === u.i && this.key === 'e'); return n; }, { goal: '1回つかう', ready: true }); }
-    if (M.r === 'swap') { let n = 0; add('武器替え', '押すたびに持ち替える。1・2・3 で直接えらぶこともできる。', ['r'], 'swap', (I, ev) => { n += ev.filter(e => e.t === 'swap' && e.u === u.i).length; return n / 2; }, { goal: '2回持ち替える' }); }
+    if (M.r === 'swap' || M.r === 'morph') { let n = 0; add(M.r === 'morph' ? '変形' : '武器替え', M.r === 'morph' ? '押すたびに、大剣・断ち鋏・レール砲と形が変わる。変形しながら周りも斬れる。1・2・3 で直接えらぶこともできる。' : '押すたびに持ち替える。1・2・3 で直接えらぶこともできる。', ['r'], 'swap', (I, ev) => { n += ev.filter(e => e.t === 'swap' && e.u === u.i).length; return n / 2; }, { goal: '2回持ち替える' }); }
     else if (M.r) { let n = 0; add(`サブ武器　${MOVES[M.r].s}`, near(M.r), ['r'], MOVES[M.r].ic, (I, ev) => { n += ev.some(e => e.t === 'act' && e.u === u.i && this.key === 'r'); return n; }, { goal: '1回つかう', ready: true }); }
     add('狙いを替える', '敵が2機いる。押すたびに、狙う相手が切り替わる。', ['tg'], 'foe', () => u.tgt === 2 ? 1 : 0, { goal: '訓練機2を狙う', go: () => { u.tgt = 1; } });
     add('撃破する', '訓練機2は弱っている。好きな武器で落とそう。', ['a', 'b'], 'duel1', () => 1 - Math.max(0, this.B.hp) / this.B.d.hp / .22, { goal: '訓練機2を落とす', kill: 2, go: () => { this.B.hp = this.B.d.hp * .22; u.tgt = 2; }, jump: () => S.hurt(u, this.B, 9999, 0, { sure: true }) });

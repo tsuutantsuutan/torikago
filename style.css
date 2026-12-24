@@ -107,3 +107,4 @@ body.intro #cine{display:block}#tab table{width:100%}
 @media(min-width:821px) and (max-width:1500px){#room.many li b{display:none}#room.many li .ic{width:17px;height:17px}#room.many ul{gap:3px 7px}}
 @media(max-width:1080px){#top{gap:14px}#room{gap:10px}}
 @media(min-width:821px) and (max-width:1500px){#room.many li div{display:none}#room.many ul{gap:4px 9px}}
+.hen{font-style:normal;font-size:10px;font-weight:700;color:#14181a;background:#ff9340;padding:1px 5px;margin-left:6px;vertical-align:2px;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}

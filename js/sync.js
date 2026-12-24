@@ -75,7 +75,7 @@ export class Host {
   rekey(far) { (far ? this.far : this.near).key = true; }
 }
 // 自分の動きの音や光は手もとの計算ですぐ出し、残りは部屋主の知らせで出す
-const MINE = new Set(['act', 'slash', 'pile', 'dash', 'swap', 'fly', 'land', 'touch', 'stomp', 'shot', 'nav']), FREE = new Set(['spark', 'dust']);
+const MINE = new Set(['act', 'slash', 'pile', 'dash', 'swap', 'fly', 'land', 'touch', 'stomp', 'shot', 'nav', 'morph', 'snip', 'whip', 'lash', 'bite', 'gyro', 'dizzy']), FREE = new Set(['spark', 'dust']);
 export class Guest {
   constructor(S, me) { S.guest = true; this.S = S; this.me = me; this.seq = 0; this.pend = []; this.out = []; this.base = null; this.n = 0; this.shots = new Map(); this.evq = []; this.fresh = false; this.over = null; this.off = new Map(); this.hits = []; this.lead = 0; this.err = 0; this.need = false; }
   recv(m) {
