@@ -64,4 +64,5 @@ export const GAIT = {
   mozu: { S: .25, max: 9.4, d: .36, h: 2.3, cr: 1.75, bob: .50, sway: .22, tw: .26, lean: .34, arm: .35, slam: .22 },
   yodaka: { S: .27, max: 8.2, d: .44, h: 3.0, cr: 1.0, bob: .34, sway: .50, tw: .14, lean: .22, arm: .45, slam: .20, head: .9 },
   mimizuku: { S: .34, max: 6.6, d: .66, h: 2.3, cr: .5, bob: .16, sway: .20, tw: .05, lean: .05, arm: 0, slam: .22 },
+  raicho: { S: .3, max: 7, d: .5, h: 1, cr: 0, bob: 0, sway: 0, tw: 0, lean: .05, arm: .1, slam: .9 }, michi: { S: .3, max: 7, d: .5, h: 1, cr: 0, bob: 0, sway: 0, tw: 0, lean: .10, arm: .1, slam: .2 }, sagi: { S: .3, max: 7, d: .3, h: 2, cr: 0, bob: 0, sway: 0, tw: 0, lean: .16, arm: .5, slam: .9 }, nagi: { S: .3, max: 7, d: .5, h: 1, cr: 0, bob: 0, sway: 0, tw: 0, lean: .16, arm: .1, slam: .2 },   // 足で歩かない脚は loco() で動かす
 };

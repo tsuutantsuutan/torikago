@@ -63,5 +63,6 @@ export function assemble(b, T) {   // T[機体] = [読み込んだ形, 情報]
   const add = (k, f) => { for (const h in C[k].m.hinges) { const o = C[k].n[h], q = C[k].m.hinges[h]; if (!o || !f(h, q.bone)) continue; let r = o; while (r.parent) r = r.parent; if (r !== root) continue; const id = k + '~' + h; o.name = id; hinges[id] = { ...q, at: rest[k][q.bone], src: k }; } }; for (const k of use) add(k, () => true);
   for (const q in R) meta.bones[q] = [[R[q].x, -R[q].z, R[q].y], bones[q]]; if (P.back === 'kasasagi') meta.hk = { hand: rest.kasasagi.handR, dy: R.torso.y - rest.kasasagi.torso.y, d: R.handR.clone().sub(rest.kasasagi.handR) };
   if (P.armL === 'hebikui') meta.segs = C.hebikui.m.segs;
+  meta.wheels = L.m.wheels; meta.tracks = L.m.tracks;
   root.updateMatrixWorld(true); const top = new THREE.Box3().setFromObject(H.n.head); meta.height = top.max.y; meta.jet = { d: dT, bz: B && !keepBack ? bz : null }; return [root, meta];
 }

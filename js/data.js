@@ -51,5 +51,7 @@ export const RAID = { hp: 1.5, limit: 540, lives: 6, respawn: 6, safe: 3, boss: 
 // 変形部品の持ち主（部品だけで、機体としては出てこない）。数値は胴・腕の耐久などの計算に使う
 for (const [k, v] of Object.entries({
   isuka: { name: 'イスカ', hp: 1700, turn: 4.6, poise: 50, r: 3.8, spd: 30, color: '#ff6a3c' }, hebikui: { name: 'ヘビクイワシ', hp: 1500, turn: 5, poise: 45, r: 3.8, spd: 32, color: '#ff8a3c' },
+  raicho: { name: 'ライチョウ', hp: 2350, turn: 3.4, poise: 135, r: 5.2, spd: 26, color: '#ff5a3c' }, michi: { name: 'ミチバシリ', hp: 1400, turn: 4.4, poise: 46, r: 4.8, spd: 47, color: '#ffa03c' },
+  sagi: { name: 'サギ', hp: 1520, turn: 7.6, poise: 38, r: 3.6, spd: 37, color: '#7cc8ff' }, nagi: { name: 'ミズナギドリ', hp: 1900, turn: 5.8, poise: 66, r: 5.0, spd: 42, color: '#4af0ff' },
   hashibiro: { name: 'ハシビロコウ', hp: 2050, turn: 3.6, poise: 88, r: 4.2, spd: 25, color: '#ffc04a' }, arisui: { name: 'アリスイ', hp: 1560, turn: 6.4, poise: 56, r: 3.9, spd: 34, color: '#7dff8a' } })) Object.defineProperty(MECHS, k, { value: { ...v, part: true, beats: [], loses: [] }, enumerable: false, configurable: true, writable: true });
 export const FORM = { 1: { name: '大鋏：大剣', ic: 'sword' }, 2: { name: '大鋏：断ち鋏', ic: 'snip' }, 3: { name: '大鋏：レール砲', ic: 'rail' } };

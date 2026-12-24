@@ -1,6 +1,6 @@
 // 機体を部品から組む: 部品表・重さ・コスト・技の割り当て（描画なし。Node でも動く）
 import { MECHS } from './data.js';
-export const SRC = ['kasasagi', 'suzume', 'mozu', 'yodaka', 'mimizuku'], XSRC = ['isuka', 'hebikui', 'hashibiro', 'arisui'], isSwap = v => v === 'swap' || v === 'morph', HOLDER = { suzume: ['ow', 'swap'], isuka: ['cross', 'morph'] }, SLOT = { head: '頭', torso: '胴', sh: '肩', armR: '右腕', armL: '左腕', legs: '脚', back: '背中' };
+export const SRC = ['kasasagi', 'suzume', 'mozu', 'yodaka', 'mimizuku'], XSRC = ['isuka', 'hebikui', 'hashibiro', 'arisui', 'raicho', 'michi', 'sagi', 'nagi'], LOCO = { raicho: 'tank', michi: 'car', sagi: 'hop', nagi: 'hover' }, REFW = { raicho: 80, michi: 50, sagi: 46, nagi: 58 }, isSwap = v => v === 'swap' || v === 'morph', HOLDER = { suzume: ['ow', 'swap'], isuka: ['cross', 'morph'] }, SLOT = { head: '頭', torso: '胴', sh: '肩', armR: '右腕', armL: '左腕', legs: '脚', back: '背中' };
 // w=重さ c=コスト cap=脚が支えられる重さ
 export const PARTS = {
   head: { kasasagi: { n: '測距バイザー', w: 4, c: 30 }, suzume: { n: '半球装甲頭', w: 6, c: 30 }, mozu: { n: '般若面', w: 4, c: 20 }, yodaka: { n: '夜目兜', w: 5, c: 30 }, mimizuku: { n: '九眼索敵頭', w: 7, c: 30 } },
@@ -8,7 +8,7 @@ export const PARTS = {
   sh: { kasasagi: { n: '軽装肩', w: 4, c: 10 }, suzume: { n: '重装甲肩', w: 10, c: 25, t: '耐久と踏んばりが高い' }, mozu: { n: '棘つき肩', w: 4, c: 10 }, yodaka: { n: '巻き上げ機つき肩', w: 4, c: 10 }, mimizuku: { n: '誘導弾の肩', w: 5, c: 20, t: '小型誘導弾を内蔵' } },
   armR: { kasasagi: { n: '長槍', w: 6, c: 35, t: '突き。盾型ビットと組むと大剣になる' }, suzume: { n: '規格外武器', w: 16, c: 70, t: 'レール砲・杭・ガトリングを持ち替える' }, mozu: { n: '二刀の右腕', w: 9, c: 50, t: '左もモズにすると四刀の技がそろう' }, yodaka: { n: '鉤縄の右腕', w: 7, c: 35, t: '爪と、相手を引き寄せる鉤縄' }, mimizuku: { n: '小型の右手', w: 2, c: 10, t: '軽くて安い。技は殴るだけ' }, isuka: { n: '三態大鋏', w: 14, c: 75, x: 1, t: '変形：大剣・断ち鋏・レール砲に組み変わる。変形そのものも攻撃になる' } },
   armL: { kasasagi: { n: '腕刃', w: 4, c: 15, t: '前腕の刃で素早く斬る' }, suzume: { n: '大盾', w: 8, c: 35, t: '盾で防ぐ・殴る' }, mozu: { n: '二刀の左腕', w: 9, c: 50, t: '右もモズにすると四刀の技がそろう' }, yodaka: { n: '爪の左腕', w: 5, c: 25, t: '素早い爪' }, mimizuku: { n: '小型の左手', w: 1, c: 10, t: '軽くて安い。技は殴るだけ' }, hebikui: { n: '蛇腹剣', w: 9, c: 55, x: 1, t: '変形：刃がばらけて伸び、遠くまで薙ぎ払う。振りは大きい' } },
-  legs: { kasasagi: { n: '標準二脚', c: 50, cap: 74 }, suzume: { n: '重二脚', c: 80, cap: 94 }, mozu: { n: '俊足二脚', c: 60, cap: 62 }, yodaka: { n: '逆関節脚', c: 50, cap: 70 }, mimizuku: { n: '四脚', c: 90, cap: 102, t: '踏みつけと四脚固定が使える' } },
+  legs: { kasasagi: { n: '標準二脚', c: 50, cap: 74 }, suzume: { n: '重二脚', c: 80, cap: 94 }, mozu: { n: '俊足二脚', c: 60, cap: 62 }, yodaka: { n: '逆関節脚', c: 50, cap: 70 }, mimizuku: { n: '四脚', c: 90, cap: 102, t: '踏みつけと四脚固定が使える' }, raicho: { n: '履帯脚', c: 95, cap: 124, x: 1, t: '戦車の足。何でも積めて、攻撃しながら動ける。吹き飛ばされにくいが、横移動は苦手' }, michi: { n: '四輪脚', c: 75, cap: 72, x: 1, t: '車の足。いちばん速く、曲がるとドリフトする。速度に乗って触れるだけで轢く' }, sagi: { n: '一本脚', c: 55, cap: 62, x: 1, t: 'ばねの一本足。跳ね続けて動き、着地で足もとの敵を踏む。打たれ弱く、重い物は積めない' }, nagi: { n: '浮揚脚', c: 70, cap: 84, x: 1, t: '足のないホバー。氷の上のように滑り、すぐには止まれない' } },
   back: { none: { n: 'なし', w: 0, c: 0, t: '身軽で速い' }, kasasagi: { n: '盾型ビット', w: 12, c: 90, t: 'レーザーと円環防壁' }, yodaka: { n: '主翼', w: 14, c: 100, t: '空を飛べる' }, mimizuku: { n: '長距離砲', w: 24, c: 90, t: '射程の長い一撃' } },
 };
 export const COSTCAP = 400, OWNBACK = { kasasagi: 'kasasagi', suzume: 'none', mozu: 'none', yodaka: 'yodaka', mimizuku: 'mimizuku' };
@@ -25,6 +25,8 @@ export const MOVES = {
   whip: { n: '蛇腹薙ぎ', s: '蛇腹薙ぎ', from: { armL: 'hebikui' }, keys: 'ba', rng: [0, 36], ic: 'whip' }, lash: { n: '蛇腹穿ち（貫いて引き寄せる）', s: '蛇腹穿ち', from: { armL: 'hebikui' }, keys: 'era', rng: [14, 50], ic: 'lash' },
   maw: { n: '大顎（吸い寄せて噛み砕く）', s: '大顎', from: { torso: 'hashibiro' }, keys: 'e', rng: [0, 38], ic: 'maw' }, throat: { n: '喉元照射', s: '喉元照射', from: { torso: 'hashibiro' }, keys: 'rab', rng: [12, 90], ic: 'throat' },
   gyro: { n: '独楽旋回（動きながら回る）', s: '独楽旋回', from: { torso: 'arisui' }, keys: 'e', rng: [0, 34], ic: 'gyro' }, coil: { n: 'ねじり溜め（押し続けて放す）', s: 'ねじり溜め', from: { torso: 'arisui' }, keys: 'rb', rng: [0, 24], ic: 'coil' },
+  ram: { n: '鋤突進（正面の弾をはじく）', s: '鋤突進', from: { legs: 'raicho' }, keys: 'bre', rng: [0, 56], ic: 'ram' }, nitro: { n: '全開加速（走りながら轢く）', s: '全開加速', from: { legs: 'michi' }, keys: 'bre', rng: [0, 80], ic: 'nitro' },
+  pogo: { n: '大跳躍踏み（押し続けで3連）', s: '大跳躍踏み', from: { legs: 'sagi' }, keys: 'bre', rng: [8, 60], ic: 'pogo' }, gust: { n: '吹き下ろし（敵と弾を吹き飛ばす）', s: '吹き下ろし', from: { legs: 'nagi' }, keys: 'bre', rng: [0, 26], ic: 'gust' },
   punch: { n: '殴る', s: '殴る', from: {}, keys: 'ba', rng: [0, 14], ic: 'bash' },
 };
 // 技の数値はもとの機体から借りる
@@ -32,7 +34,9 @@ const WSRC = { laser: ['kasasagi', 'laser'], sword: ['kasasagi', 'sword'], wave:
 const OWN = { lance: { dmg: 84, wind: .30, rec: .24, end: .42, range: 19, cd: 1.15, st: 55 }, edge: { dmg: 66, wind: .18, rec: .18, end: .34, range: 13, cd: .9, st: 40 }, punch: { dmg: 48, wind: .22, rec: .22, end: .40, range: 11, cd: 1.0, st: 60 },
   whip: { dmg: 134, wind: .44, rec: .30, end: .56, range: 34, cd: 1.7, st: 50 }, lash: { dmg: 42, n: 5, wind: .40, end: .55, range: 48, cd: 7, st: 18, pull: 70 },
   maw: { dmg: 330, open: .32, suck: .95, end: .75, range: 12, reach: 48, cd: 10, st: 130, heal: .35 }, throat: { dmg: 17, n: 18, wind: .62, gap: .045, end: .55, speed: 260, cd: 7.5, st: 7 },
-  gyro: { dmg: 46, wind: .24, last: 1.7, gap: .17, range: 13, cd: 8.5, st: 20, dizzy: .55, mul: 1.75 }, coil: { dmg: 240, full: 1.0, end: .46, range: 14, cd: 2.8, st: 110 } };
+  gyro: { dmg: 46, wind: .24, last: 1.7, gap: .17, range: 13, cd: 8.5, st: 20, dizzy: .55, mul: 1.75 }, coil: { dmg: 240, full: 1.0, end: .46, range: 14, cd: 2.8, st: 110 },
+  ram: { dmg: 130, wind: .46, last: 1.35, speed: 72, end: .48, range: 8, cd: 7.5, st: 110 }, nitro: { dmg: 62, wind: .22, last: 1.7, speed: 100, end: .30, range: 5, cd: 8, st: 50 },
+  pogo: { dmg: 135, wind: .32, T: .74, h: 21, n: 3, end: .42, range: 13, cd: 6, st: 75 }, gust: { dmg: 105, wind: .26, end: .36, range: 26, cd: 5, st: 85, push: 90 } };
 // 三態大鋏: 1=大剣 2=断ち鋏（防御を破って捕まえる） 3=レール砲
 const CROSS = { cleave: { dmg: 172, wind: .38, rec: .28, end: .46, range: 19, cd: .85, st: 70 }, snip: { dmg: 260, wind: .48, rec: .56, end: .86, range: 14, cd: 1.5, st: 70, hold: 1.0 }, bolt: { dmg: 185, wind: .64, rec: .36, end: .56, cd: 1.75, speed: 420, st: 75 }, morph: { dmg: 90, wind: .16, end: .36, range: 16, cd: 1.0, st: 55 } };
 // 技に使う枠と部品。any は左右どちらかの腕にあれば使える
@@ -49,17 +53,17 @@ export function assign(p, m = {}, pin) {   // pin = いま選んだ操作（先�
 const sum = (p, f) => Object.keys(SLOT).reduce((a, s) => a + (PARTS[s][p[s]][f] || 0), 0);
 export function check(p) { const w = sum(p, 'w'), c = sum(p, 'c'), cap = PARTS.legs[p.legs].cap; return { w, c, cap, ok: w <= cap && c <= COSTCAP, over: w > cap ? '重すぎて脚が支えられない' : c > COSTCAP ? `コストが上限 ${COSTCAP} を超えている` : '' }; }
 const HP = { head: .08, torso: .46, sh: .13, armR: .025, armL: .025, legs: .28 }, PO = { torso: .5, legs: .35, sh: .15 }, TU = { legs: .7, torso: .3 }, mix = (p, T, f) => Object.entries(T).reduce((a, [s, k]) => a + MECHS[p[s]][f] * k, 0);
-const JOINT = { kasasagi: [8.8, 1.4, 2.7, 4.6, 3], suzume: [7.2, 1, 2.7, 3.9, 3.1], mozu: [7.8, 1.3, 3.9, 5.2, 3], yodaka: [8.6, 1.3, 3.2, 4.4, 3.6], mimizuku: [6.2, 1.2, 2.5, 3.5, 3.9], isuka: [8.8, 1.4, 2.9, 4.8, 3], hebikui: [8.8, 1.4, 2.9, 4.8, 3], hashibiro: [8.8, 1.4, 2.9, 4.8, 3], arisui: [8.8, 1.4, 2.9, 4.8, 3] };   // 腰の高さ・腰→胴・胴→肩・胴→首・頭の高さ
+const JOINT = { kasasagi: [8.8, 1.4, 2.7, 4.6, 3], suzume: [7.2, 1, 2.7, 3.9, 3.1], mozu: [7.8, 1.3, 3.9, 5.2, 3], yodaka: [8.6, 1.3, 3.2, 4.4, 3.6], mimizuku: [6.2, 1.2, 2.5, 3.5, 3.9], isuka: [8.8, 1.4, 2.9, 4.8, 3], hebikui: [8.8, 1.4, 2.9, 4.8, 3], hashibiro: [8.8, 1.4, 2.9, 4.8, 3], arisui: [8.8, 1.4, 2.9, 4.8, 3], raicho: [5.9, 1.4, 2.9, 4.8, 3], michi: [4.5, 1.4, 2.9, 4.8, 3], sagi: [9.3, 1.4, 2.9, 4.8, 3], nagi: [5.4, 1.4, 2.9, 4.8, 3] };   // 腰の高さ・腰→胴・胴→肩・胴→首・頭の高さ
 // 組んだ機体だけの威力補正。連携が切れて弱くなる技を持ち上げ、単体で強い技を抑える（dev/bldbal.mjs で調整）
 const TUNE = { laser: .98, launcher: .85, snipe: 1.7, lance: 1.35, edge: 1.35, punch: 1.35, vulcan: 1.5, blades: 1.4, claws: 1.4, knife: 1.25, seeker: 1.3, salvo: 1.45, hook: 1.2, feather: 1.1, stomp: 1.2, ow: 1.25 }, pow = (W, k) => ({ ...W, dmg: Array.isArray(W.dmg) ? W.dmg.map(v => Math.round(v * k)) : +(W.dmg * k).toFixed(1) });
 const DROP = { kasasagi: 2.2, suzume: 2.5, mozu: 2, yodaka: 3.2, mimizuku: 1.9, isuka: 2.4, hebikui: 2.7, hashibiro: 2.4, arisui: 2.4 };   // 肩→肘の長さ
 export function derive(b) {   // 設計図 → 戦闘で使うデータ
-  const p = b.p, m = assign(p, b.m), q = check(p), ref = sum(stockParts(p.legs), 'w'), k = Math.max(.62, Math.min(1.22, 1 + (ref - q.w) / ref * .45)), M = MECHS[p.legs], J = JOINT, dy = J[p.legs][0] + J[p.legs][1];
+  const p = b.p, m = assign(p, b.m), q = check(p), ref = REFW[p.legs] || sum(stockParts(p.legs), 'w'), k = Math.max(.62, Math.min(1.22, 1 + (ref - q.w) / ref * (p.legs === 'raicho' ? .16 : .45))), M = MECHS[p.legs], J = JOINT, dy = J[p.legs][0] + J[p.legs][1];
   const d = { name: b.name, custom: true, p: { ...p }, m, cost: q.c, w: q.w, code: 'CUSTOM', role: [...new Set([m.a, m.b, m.q].filter(Boolean).map(v => MOVES[v].s))].join('・'), hp: Math.round(mix(p, HP, 'hp') / 10) * 10, spd: +(M.spd * k).toFixed(1), turn: +mix(p, TU, 'turn').toFixed(1), poise: Math.round(mix(p, PO, 'poise')), r: Math.max(M.r, MECHS[p.torso].r - .3), h: +(dy + J[p.torso][3] + J[p.head][4]).toFixed(1), color: b.paint?.glow || MECHS[p.back === 'none' ? p.torso : p.back].color, beats: [], loses: [], why: '', keys: {},
     ay: dy + J[p.torso][2] - DROP[p.sh] - (J[p.armR][0] + J[p.armR][1] + J[p.armR][2] - DROP[p.armR]), sy: dy + J[p.torso][2] - (J[p.sh][0] + J[p.sh][1] + J[p.sh][2]), by: p.back === 'none' ? 0 : dy + J[p.torso][2] - (J[p.back][0] + J[p.back][1] + J[p.back][2]), ty: dy - J[p.torso][0] - J[p.torso][1] };
   for (const key of 'abqer') { const v = m[key]; if (!v) continue; d.keys[key] = MOVES[v].n; if (OWN[v]) d[v === 'edge' ? 'punch' : v] = OWN[v]; if (v === 'cross') Object.assign(d, CROSS, { cross: { cd: 1 } }); if (WSRC[v]) d[WSRC[v][1]] = MECHS[WSRC[v][0]][WSRC[v][1]]; if (v === 'ow') for (const w of ['rail', 'pile', 'gat']) d[w] = MECHS.suzume[w]; if (v === 'siege') d.siege = MECHS.mimizuku.siege; const G = { ring: 'kasasagi', shield: 'suzume', spin: 'mozu' }[v]; if (G) d.guard = MECHS[G].guard; }
   if (p.back === 'yodaka') { const F = MECHS.yodaka.fly, z = q.w / 55; d.fly = { ...F, climb: F.climb * Math.max(.9, z), glide: F.glide * Math.max(.9, z), up: F.up / Math.max(.9, z), move: F.move }; d.stoop = MECHS.yodaka.stoop; d.feather = MECHS.yodaka.feather; }
-  d.t = { armor: p.torso === 'suzume', parry: p.armR === 'mozu' && p.armL === 'mozu' };
+  d.loco = LOCO[p.legs]; d.t = { armor: p.torso === 'suzume', parry: p.armR === 'mozu' && p.armL === 'mozu' };
   const full = SRC.some(k => ['torso', 'sh', 'armR', 'armL', 'legs'].every(q => p[q] === k)); if (!full) for (const v of Object.values(m)) { const t = TUNE[v]; if (!t) continue; if (v === 'ow') for (const w of ['rail', 'pile', 'gat']) d[w] = pow(d[w], t); else { const n = v === 'edge' ? 'punch' : WSRC[v]?.[1] || v; d[n] = pow(d[n], t); } } if (p.back === 'none' && !full) d.spd = +(d.spd * 1.08).toFixed(1);
   const one = k => (p.armR === k) !== (p.armL === k); if (d.combo && one(m.a === 'blades' || m.b === 'blades' ? 'mozu' : 'yodaka')) d.combo = { ...d.combo, dmg: d.combo.dmg.map(v => Math.round(v * .85)) }; if (d.knife && one('mozu')) d.knife = { ...d.knife, n: 2 };   // 片腕だけなら軽くなる
   return d;

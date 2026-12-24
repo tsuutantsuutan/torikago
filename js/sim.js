@@ -36,7 +36,7 @@ export class Sim {
   front(def, x, z, arc) { return Math.abs(wrap(Math.atan2(x - def.x, z - def.z) - def.yaw)) < arc; }
   hurt(a, b, dmg, st, o = {}) {
     // a=攻撃側 b=受ける側
-    const G = b.d.guard, src = o.p || a, inFront = b.guard && !o.pierce && this.front(b, src.x, src.z, G.arc); if (b.act?.open) { dmg *= 1.3; st *= 1.3; } if (b.act?.on && b.act.name === 'gyro' && o.shot && !o.heavy && b.hp > 0) { this.emit('cut', { u: b.i, p: src }); return 'block'; }
+    const G = b.d.guard, src = o.p || a, inFront = b.guard && !o.pierce && this.front(b, src.x, src.z, G.arc); if (b.act?.open) { dmg *= 1.3; st *= 1.3; } if (b.act?.on && b.act.name === 'gyro' && o.shot && !o.heavy && b.hp > 0) { this.emit('cut', { u: b.i, p: src }); return 'block'; } if (b.act?.on && b.act.name === 'ram' && o.shot && this.front(b, src.x, src.z, 1.0)) { if (!o.heavy) { this.emit('cut', { u: b.i, p: src }); return 'block'; } dmg *= .45; st *= .3; }
     if (b.hp <= 0 || b.safe > 0 || b.inv > 0 && !o.sure) return 'miss'; if (b.siege && !o.beam) { dmg *= b.d.siege.cut; st *= b.d.siege.st; }  if (o.kind === 'feather' && b.d.t.armor) dmg *= .5; if (b.y > 6 && o.shot && !o.beam) { st *= 2.5; dmg *= o.kind === 'missile' ? 1.7 : a.d.t.parry ? 1.35 : 1.1; }
     if (b.d.t.parry && o.air && !b.guard && b.stun <= 0 && this.front(b, a.x, a.z, 1.3)) { dmg *= .52; st *= .3; o.push = 10; this.emit('spark', { p: src, kind: 'clash' }); }
     if (b.d.t.armor && !o.shot && !o.heavy) dmg *= .66;   // 厚い装甲は軽い連撃をはじく
@@ -51,7 +51,7 @@ export class Sim {
     if (b.d.fly && b.y > 3) {   // 飛行中はよろけない代わりに、短い間に食らいすぎると墜落する
       b.fd += dmg; b.st = 0; if (b.fd >= b.d.fly.crash && !b.crash && b.hp > 0) { b.crash = true; b.fly = false; b.act = null; b.stun = b.stun0 = 2; b.cd.q = 4; this.emit('crash', { u: b.i, by: a.i }); }
     } else if (b.st >= b.d.poise && b.noStun <= 0) { b.st = 0; b.stun = b.stun0 = o.heavy ? .8 : .42; b.noStun = b.stun + .9; b.act = null; b.guard = b.fly = b.siege = false; this.emit('stun', { u: b.i }); }
-    if (o.push) { const h = Math.hypot(b.x - a.x, b.z - a.z) || 1; b.vx += (b.x - a.x) / h * o.push; b.vz += (b.z - a.z) / h * o.push; }
+    if (o.push && b.d.loco) o.push *= { tank: .3, hover: 1.6 }[b.d.loco] || 1; if (o.push) { const h = Math.hypot(b.x - a.x, b.z - a.z) || 1; b.vx += (b.x - a.x) / h * o.push; b.vz += (b.z - a.z) / h * o.push; }
     if (b.hp <= 0) { b.hp = 0; b.act = null; b.guard = b.fly = b.siege = false; this.lost(a, b); }
     return 'hit';
   }
@@ -63,7 +63,7 @@ export class Sim {
   hooked(a, f, s) {   // 鉤縄が当たった
     const p = { x: s.x, y: s.y, z: s.z }; if (f.d.t.parry && f.stun <= 0 && (f.guard || f.act) && this.front(f, a.x, a.z, 1.45)) { this.emit('cut', { u: f.i, p }); return; }
     if (this.hurt(a, f, s.dmg, 0, { p, sure: true }) !== 'hit') return; const d = Math.hypot(f.x - a.x, f.z - a.z) || 1, X = (f.x - a.x) / d, Z = (f.z - a.z) / d, v = Math.min(150, d * 3.2);
-    if (f.d.t.armor) { a.vx += X * v * 1.3; a.vz += Z * v * 1.3; a.pull = .3; } else { f.act = null; f.guard = f.fly = f.siege = false; f.stun = Math.max(f.stun, 1.15); for (const k of ['a', 'b']) f.cd[k] = Math.max(f.cd[k] || 0, 1.7); f.noStun = Math.max(f.noStun, .6); f.vx = -X * v; f.vz = -Z * v; f.pull = .34; if (a.act) a.act.rec = true; }
+    if (f.d.t.armor || f.d.loco === 'tank') { a.vx += X * v * 1.3; a.vz += Z * v * 1.3; a.pull = .3; } else { f.act = null; f.guard = f.fly = f.siege = false; f.stun = Math.max(f.stun, 1.15); for (const k of ['a', 'b']) f.cd[k] = Math.max(f.cd[k] || 0, 1.7); f.noStun = Math.max(f.noStun, .6); f.vx = -X * v; f.vz = -Z * v; f.pull = .34; if (a.act) a.act.rec = true; }
     this.use(f, 25); this.emit('hooked', { u: a.i, to: f.i });
   }
   step(dt, inp) {
@@ -77,7 +77,7 @@ export class Sim {
   unit(u, dt, I) {
     const D = u.d, f = this.foe(u); if (u.hp <= 0) { u.vx *= .9; u.vz *= .9; u.y = Math.max(0, u.y - 30 * dt); return; }
     if (u.hs > 0) { u.hs -= dt; if (u.act && I.a && !u.prev.a) u.act.buf = true; if (I.dash && !u.prev.dash) u.db = .25; u.prev = { ...I }; return; }
-    for (const k in u.cd) u.cd[k] = Math.max(0, u.cd[k] - dt); u.db -= dt; if (I.dash && !u.prev.dash) u.db = .25;
+    for (const k in u.cd) u.cd[k] = Math.max(0, u.cd[k] - dt); u.run = Math.max(0, (u.run || 0) - dt); if (!D.fly && u.act?.name !== 'pogo' && u.y > 0) u.y = Math.max(0, u.y - 62 * dt); u.db -= dt; if (I.dash && !u.prev.dash) u.db = .25;
     u.inv -= dt; u.dashCd -= dt; u.noStun -= dt; u.st = Math.max(0, u.st - dt * 16); u.enWait -= dt; if (u.enWait <= 0) u.en = Math.min(100, u.en + 30 * dt);
     const edge = k => I[k] && !u.prev[k], P = u.prev; let mul = 1, rush = 0, tl = Math.atan2(f.x - u.x, f.z - u.z), turn = D.turn;
     u.bb -= dt; if (I.b && !u.prev.b) u.bb = .35;   // 少し早めに押した急降下も受けつける
@@ -100,12 +100,16 @@ export class Sim {
     }
     const da = wrap(tl - u.yaw); u.yaw = wrap(u.yaw + clamp(da, -turn * dt, turn * dt));
     const s = Math.sin(tl), c = Math.cos(tl); let mx = clamp(I.mx, -1, 1), mz = clamp(I.mz, -1, 1), m = Math.hypot(mx, mz); if (m > 1) { mx /= m; mz /= m; }
-    if (!u.act && !(u.stun > 0)) mul *= this.boost(u, mz, dt); let tx = (-c * mx + s * mz) * D.spd * mul, tz = (s * mx + c * mz) * D.spd * mul, ac = 9;
-    if (u.dash > 0) { u.dash -= dt; const v = D.spd * 2.9; tx = (-c * u.dx + s * u.dz) * v; tz = (s * u.dx + c * u.dz) * v; ac = 26; }
+    if (!u.act && !(u.stun > 0)) mul *= this.boost(u, mz, dt); const LO = D.loco, v0 = Math.hypot(u.vx, u.vz); if (LO === 'tank') { mx *= .62; if (u.act && !rush && !u.act.on && !(u.stun > 0)) mul = Math.max(mul, .72); }   // 履帯: 撃ちながら動ける
+    let tx = (-c * mx + s * mz) * D.spd * mul, tz = (s * mx + c * mz) * D.spd * mul, ac = LO === 'car' ? (m > .1 ? 3 : 2.1) : LO === 'hover' ? (v0 > D.spd * 1.2 ? 3.6 : 2.3) : LO === 'tank' ? 5 : 9;
+    if (u.dash > 0) { u.dash -= dt; const v = D.spd * (LO === 'tank' ? 2.5 : LO === 'car' ? 2.3 : LO === 'hover' ? 2.5 : 2.9); tx = (-c * u.dx + s * u.dz) * v; tz = (s * u.dx + c * u.dz) * v; ac = 26; }
     if (rush) { const y = u.yaw; tx = Math.sin(y) * rush; tz = Math.cos(y) * rush; ac = 24; }
-    if (D.fly && u.act?.name !== 'dive') {   // 上下: 飛行中は Q で昇り、C で降り、何も押さなければ滑空。止まったら落ちる
+    if (D.fly && u.act?.name !== 'dive' && u.act?.name !== 'pogo') {   // 上下: 飛行中は Q で昇り、C で降り、何も押さなければ滑空。止まったら落ちる
       const F = D.fly, tv = u.fly ? (I.dn ? -F.down : I.q ? Math.min(F.up, (F.max - u.y) * 5) : u.y < F.h * .5 ? 12 : -.8) : u.y > 0 ? (u.stun > 0 ? -44 : -26) : 0; u.vy += (tv - u.vy) * (1 - Math.exp(-(u.fly ? 6 : 4) * dt)); u.y += u.vy * dt; if (u.y > 3 && u.dash <= 0 && !(u.stun > 0)) ac = 4;
       if (u.y <= .05 && u.vy <= 0) { if (u.crash) { u.crash = false; u.fd = 0; u.stun = u.stun0 = 1.35; u.noStun = 1.8; u.vx *= .3; u.vz *= .3; u.hp = Math.max(1, u.hp - F.hurt); this.emit('down', { u: u.i }); } else if (u.vy < -22 && u.y < 0) this.emit('touch', { u: u.i }); u.y = u.vy = 0; if (I.dn || !I.q) u.fly = false; } }
+    if (LO === 'car' && v0 > D.spd * .74 && u.y < 3 && !u.run && !u.act?.on) for (const q of this.foes(u)) {   // 車: 速度に乗って触れると轢く
+      const e = Math.hypot(q.x - u.x, q.z - u.z); if (q.part || q.y > 6 || e > D.r + q.d.r + 1.4 || (q.x - u.x) * u.vx + (q.z - u.z) * u.vz < e * v0 * .45) continue; u.run = .75; const p = { x: (u.x + q.x) / 2, y: 5, z: (u.z + q.z) / 2 }; if (this.hurt(u, q, 38 * v0 / D.spd, 34, { push: 30, p }) === 'hit') this.emit('bump', { u: u.i, p }); break; }
+    if (LO === 'hop') { if (v0 > 7 && u.y <= 0 && !u.fly && !(u.stun > 0) && u.dash <= 0) { u.hop = (u.hop || 0) + dt / .60; if (u.hop >= 1) { u.hop -= 1; if (!u.act) { this.emit('hop', { u: u.i }); this.melee(u, { range: 3.5, dmg: 34, st: 20 }, { arc: 9, push: 12, py: 2 }); } } } else u.hop = 0; }
     if (u.pull > 0) { u.pull -= dt; ac = .6; } const k = 1 - Math.exp(-ac * dt * (u.stun > 0 ? .4 : 1)); u.vx += (tx - u.vx) * k; u.vz += (tz - u.vz) * k; u.x += u.vx * dt; u.z += u.vz * dt; u.prev = { ...I };
   }
   // 押した操作に割り当てた技を出す。技が何かは部品で決まる（build.js）
@@ -136,6 +140,11 @@ export class Sim {
       case 'missile': { const W = D.missile, M = W.n > 12, L = this.foes(u), gap = M ? .036 : .07; r.mul = M ? .15 : .6; while (A.n < W.n && t >= .3 + A.n * gap) { const q = A.n++ % 2 ? 1 : -1, a = u.yaw + q * (.3 + this.rnd() * (M ? 1.9 : .9)); this.shoot(u, this.at(u, q * (M ? 1 + A.n % 3 * 1.5 : 1.9), yt + (M ? 6 + A.n % 4 * 1.6 : 13), M ? 1 : -1), 'missile', W, { free: true, to: L[A.n % L.length], dir: [Math.sin(a) * .7, .72, Math.cos(a) * .7], home: 2.6, life: 4, r: .7 }); } A.rec = t > .3 + W.n * gap; end(.42 + W.n * gap); break; }
       case 'snipe': { const W = D.snipe, w = W.wind * (A.siege ? .75 : 1); if (A.siege) u.siege = true; r.mul = A.siege ? 0 : .35; r.turn = t < w - .07 ? 3.4 : 0; if (hitAt(w)) { this.shoot(u, this.at(u, 2.5, 12.4 + yb, 9), 'shell', W, { heavy: true, lead: .75, r: .9 }); if (!A.siege) { u.vx -= Math.sin(u.yaw) * 16; u.vz -= Math.cos(u.yaw) * 16; } } A.rec = t > w + W.rec; end(w + W.end); break; }
       case 'lance': { const W = D.lance; r.mul = .25; r.turn = t < W.wind ? 7 : 1; if (t > .1 && t < W.wind + .03 && d > 13) r.rush = Math.min(84, 30 + d * 1.6); if (hitAt(W.wind)) { this.emit('slash', { u: u.i, thrust: 1 }); this.melee(u, W, { push: 24, arc: .7, py: 9, hs: .08 }); } A.rec = t > W.wind + W.rec; end(W.wind + W.end); break; }
+      // ---- 変形脚の技
+      case 'ram': { const W = D.ram; r.mul = .2; if (t < W.wind) { r.turn = 4; break; } if (!A.hit) { A.on = t < W.last; r.turn = .8; r.rush = W.speed; if (this.foes(u).some(f => Math.hypot(f.x - u.x, f.z - u.z) < W.range + f.d.r) && this.melee(u, W, { heavy: true, push: 95, arc: 1.0, py: 5, hs: .12 })) { A.hit = t; this.emit('bump', { u: u.i, big: 1, p: this.at(u, 0, 5, 8) }); } else if (t >= W.last) A.hit = t; } else { A.on = false; r.turn = 0; r.rush = Math.max(0, W.speed * .6 * (1 - (t - A.hit) / .25)); A.rec = t > A.hit + W.end - .15; end(A.hit + W.end); } break; }
+      case 'nitro': { const W = D.nitro; r.mul = .3; A.on = t > W.wind && t < W.last; if (A.on) { r.turn = d < 16 ? .5 : 2.6; r.rush = W.speed * (d < 16 && A.n ? 1.05 : 1); if (!u.run && this.melee(u, W, { push: 52, arc: 9, py: 4, hs: .05 })) { u.run = .34; A.n++; this.emit('bump', { u: u.i, p: this.at(u, 0, 4, 6) }); } } A.rec = t > W.last + W.end - .12; end(W.last + W.end); break; }
+      case 'pogo': { const W = D.pogo; if (t < W.wind) { r.mul = .15; r.turn = 7; break; } const q = t - W.wind, i = Math.floor(q / W.T); if (!A.done && i > A.n) { A.n = i; u.y = 0; this.emit('pound', { u: u.i, n: i }); this.melee(u, W, { heavy: true, push: 44, arc: 9, py: 4, hs: .06 }); if (i >= W.n || !I[A.key === 'r' ? 'sw' : A.key]) A.done = t; } if (!A.done) { const k = q / W.T - i; u.y = W.h * 4 * k * (1 - k); r.turn = 6; r.rush = Math.min(78, d / Math.max(.12, (1 - k) * W.T)); } else { r.mul = 0; r.turn = 0; u.y = 0; A.rec = t > A.done + W.end - .14; end(A.done + W.end); } break; }
+      case 'gust': { const W = D.gust; r.mul = .6; if (hitAt(W.wind)) { this.emit('gust', { u: u.i }); this.melee(u, W, { push: W.push, arc: 9, py: 5, hs: .03 }); for (const s of this.shots) if (this.u[s.own]?.team !== u.team && !s.heavy && Math.hypot(s.x - u.x, s.z - u.z) < W.range + 6) { s.dead = 1; this.emit('cut', { u: u.i, p: { x: s.x, y: s.y, z: s.z } }); } } A.rec = t > W.wind + .16; end(W.wind + W.end); break; }
       // ---- 変形部品の技
       case 'morph': { const W = D.morph; r.mul = .7; r.turn = 6; if (hitAt(W.wind)) { this.emit('morph', { u: u.i }); this.melee(u, W, { push: 26, arc: 9, py: 9, hs: .06 }); } A.rec = t > W.wind + .10; end(W.end); break; }
       case 'cleave': { const W = D.cleave; r.mul = .2; r.turn = t < W.wind ? 6 : 0; if (t > .14 && t < W.wind && d > 13) r.rush = Math.min(82, 28 + d * 1.7); if (hitAt(W.wind)) { this.emit('slash', { u: u.i, big: 1 }); this.melee(u, W, { heavy: true, push: 30, arc: 1.35, py: 9, hs: .11 }); } A.rec = t > W.wind + W.rec; end(W.wind + W.end); break; }
