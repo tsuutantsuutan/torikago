@@ -1,4 +1,4 @@
-import { MOVES } from './build.js';
+import { MOVES, isShield } from './build.js';
 // CPU の判断。lv: 0=やさしい 1=ふつう 2=つよい（反応の速さと正確さが変わる）
 export class AI {
   constructor(i, lv = 2) { this.i = i; this.lv = lv; this.wait = 0; this.side = 1; this.sideT = 0; this.I = { mx: 0, mz: 0 }; this.mem = {}; }
@@ -10,7 +10,7 @@ export class AI {
     let n = 0, heavy = false; for (const s of S.shots) if (S.u[s.own].team !== u.team) { const L = Math.hypot(s.x - u.x, s.z - u.z), v = Math.hypot(s.vx, s.vz) || 1; if (((u.x - s.x) * s.vx + (u.z - s.z) * s.vz) / (L * v || 1) > .9 && L / v < .55) { n++; heavy ||= s.heavy; } }
     const fa = f.act?.name, swing = d < 26 && ['sword', 'combo', 'bash', 'stomp', 'cleave', 'snip', 'gyro', 'gust'].includes(fa) && !f.act.rec || d < 50 && ['ram', 'nitro', 'torpedo'].includes(fa) && f.act.on || d < 30 && ['bore', 'snatch'].includes(fa) && !f.act.hit && !f.act.rec || d < 20 && fa === 'pogo' && f.y > 4 && !f.act.done || d < 40 && fa === 'whip' && f.act.t > .2 && !f.act.rec || d < 46 && fa === 'maw' && !f.act.bit || d < 28 && fa === 'coil' && f.act.rel && !f.act.hit || (['pile', 'rush', 'dive'].includes(fa) && d < 55 && !f.act.done) && !(fa === 'pile' && f.act.t < .2), charge = (fa === 'rail' || fa === 'bolt') && f.act.t > .42 && f.act.t < .75 || fa === 'throat' && f.act.t > .4 && f.act.t < 1.2 || fa === 'wave' && f.act.t > .6 && f.act.t < .9 || fa === 'snipe' && f.act.t > .28 && f.act.t < .46 || fa === 'hook' && f.act.t < .3;
     I.a = I.b = I.e = I.q = I.dn = false; I.sw = 0; I.mx = this.side; I.mz = 0; const tap = k => { I[k] = true; I.pulse = true; }; const dodge = (z = -.4) => { I.dash = true; I.mx = this.side; I.mz = z; };
-    if (miss) return I; if (u.d.custom) return this.free(S, u, f, d, { n, heavy, swing, charge, fa, tap, dodge });
+    if (miss) return I; if (u.d.custom || u.k === 'haya') return this.free(S, u, f, d, { n, heavy, swing, charge, fa, tap, dodge });
     if (u.k === 'kasasagi') {
       I.mz = f.k === 'mimizuku' ? (d > 34 ? 1 : 0) : d < 42 ? -.9 : d > 66 ? .8 : 0; const threat = n > 1 || heavy || charge || fa === 'gat';
       if (swing) { if (u.en > 25 && R() < .55) dodge(-.8); else if (d < 25 && !C.b) tap('b'); }
@@ -67,17 +67,20 @@ export class AI {
   }
   // 組んだ機体: 付いている技の届く距離から、間合いと攻撃を決める
   free(S, u, f, d, { n, heavy, swing, charge, fa, tap, dodge }) {
-    const I = this.I, R = S.rnd, D = u.d, M = D.m, C = u.cd, at = k => M[k] && MOVES[M[k]].rng, near = k => at(k) && (at(k)[1] <= 37 || M[k] === 'cross'), mel = [near('a'), near('b')].filter(Boolean).length, far = ['a', 'b'].some(k => at(k) && at(k)[1] > 60), want = mel && !far ? 13 : mel ? 34 : 52, g = M.q;
+    const I = this.I, R = S.rnd, D = u.d, M = D.m, g0 = M.q, C = u.cd, at = k => M[k] && MOVES[M[k]].rng, near = k => at(k) && (at(k)[1] <= 37 || M[k] === 'cross'), mel = [near('a'), near('b')].filter(Boolean).length, far = ['a', 'b'].some(k => at(k) && at(k)[1] > 60), want = mel && (!far || u.bst > 0 || g0 === 'wing' && ['mimizuku', 'suzume'].includes(f.k)) ? 13 : mel ? 34 : 52, g = M.q;
     I.mz = d > want + 14 ? 1 : d < want - 12 ? -.8 : d > want ? .4 : 0; if (want < 20) I.mx *= .6; const threat = n > 1 || heavy || charge || fa === 'gat', use = k => at(k) && !C[k] && d >= at(k)[0] && d <= at(k)[1] - 2 && (f.y < 9 || at(k)[1] > 30);
-    if (D.fly && (u.fly || u.y > 6)) { if (u.y < 6 || !this.alt) this.alt = 14 + R() * 22; const go = u.en > 12; I.mz = d > 48 ? 1 : d < 24 ? -.2 : .35; I.q = go && u.y < this.alt && g === 'fly'; I.dn = !go; if (u.fd > D.fly.crash * .5 && u.en > 35 && R() < [.1, .3, .5][this.lv]) dodge(-.6); if (u.act?.hit) { I.q = u.en > 40 && f.stun <= 0; I.dn = false; return I; } if (!C.st && d < 62) { I.dn = false; tap('b'); } else if (!C.r) tap('a'); return I; }
+    if (D.fly && (u.fly || u.y > 6)) { if (u.y < 6 || !this.alt) this.alt = 14 + R() * 22; const go = u.en > 12; I.mz = d > 48 ? 1 : d < 24 ? -.2 : .35; I.q = go && u.y < this.alt && (g === 'fly' || u.bst > 0); I.dn = !go; if (u.fd > D.fly.crash * .5 && u.en > 35 && R() < [.1, .3, .5][this.lv]) dodge(-.6); if (u.act?.hit) { I.q = g === 'fly' && u.en > 40 && f.stun <= 0; I.dn = false; return I; } if (!C.st && d < 62) { I.dn = false; tap('b'); } else if (g === 'wing') { if ((heavy || charge) && u.en > 22) dodge(.4); I.q = false; I.dn = true; if (!C.a) tap('a'); } else if (D.feather ? !C.r : !C.a) tap('a'); return I; }
     if (u.act?.name === 'gat') { I.a = u.en > 4; return I; } if (u.act?.name === 'combo') { I[u.act.key || 'a'] = true; return I; }
     if (u.act?.name === 'pogo') { I[u.act.key === 'r' ? 'sw' : u.act.key] = u.act.n < 1 || d < 26; I.mz = 1; return I; } if (u.act?.name === 'gyro') { I.mz = d > 8 ? 1 : .2; return I; } if (u.act?.name === 'coil') { const t = u.act.t; if (!u.act.rel) { I[u.act.key === 'r' ? 'sw' : u.act.key] = d > 17 ? t < 1.7 : t < .5 + .6 * R(); I.mz = 1; } return I; }
     if (M.a === 'cross' && !u.act && !C.r && !swing) { const w = d > 32 ? 3 : f.guard || f.siege || f.act && !f.act.rec ? 2 : u.ow === 3 ? 1 : u.ow; if (w !== u.ow && R() < .55) { I.sw = w; return I; } }
     if (M.a === 'cross' && !C.a && !swing && (u.ow === 3 ? d > 20 && d < 80 : d < 30 && f.y < 9)) { tap('a'); return I; }
     const LK = ['b', 'r', 'e'].find(k => ['ram', 'nitro', 'pogo', 'gust', 'bore', 'snatch', 'brood', 'torpedo'].includes(M[k]) && !C[k]), LM = LK && M[LK]; if (LK && !C[LK] && !u.act && f.y < 8 && (LM === 'bore' || LM === 'snatch' ? d < 25 && (LM === 'bore' || f.guard || f.act || R() < .5) : LM === 'brood' ? d > 16 && d < 92 : LM === 'torpedo' ? d > 16 && d < 66 && (f.act || f.stun > 0 || R() < .35) : LM === 'gust' ? d < 22 && (n > 1 || mel === 0 || R() < .3) : LM === 'pogo' ? d > 12 && d < 50 : d > 14 && d < 52) && R() < .5) { if (LK === 'r') I.sw = true; else { tap(LK); if (LM === 'pogo') I.pulse = false; } return I; }
     if (D.loco === 'car' && !u.act && d > 14 && !swing) { I.mz = 1; I.mx *= .5; }
+    if (g === 'wing' && u.bst > 1 && !C.st && !u.act && !heavy && !charge && d > 18 && d < 50 && u.en > 45 && (f.act || f.stun > 0 || R() < .35)) { I.q = true; return I; }   // 全開放中は跳び上がって急降下斬り
+    if (g === 'wing' && !(u.bst > 0) && !C.q && u.en > 30 && (swing || threat || fa === 'rush') && R() < .9) { I.q = true; I.mz = 1; I.mx *= .5; return I; }
+    if (g === 'wing' && (heavy || charge) && u.en > 24) { dodge(.8); return I; }
     if (swing && u.en > 22 && R() < .55) dodge(want < 20 ? .4 : -.8);
-    else if (threat && u.en > 22 && (g === 'ring' || g === 'shield' || g === 'spin' && !heavy && d > 13)) I.q = true;
+    else if (threat && u.en > 22 && (g === 'ring' || isShield(g) || g === 'spin' && !heavy && d > 13)) I.q = true;
     else if ((heavy || charge) && u.en > 24) dodge(.1);
     else if (use('e') && (f.act || f.stun > 0 || R() < .4)) tap('e');
     else if (M.a === 'ow' && !u.act && !C.a && R() < .5 && u.ow !== (d < 34 && !C.pile ? 2 : f.guard || !C.rail ? 1 : 3)) I.sw = d < 34 && !C.pile ? 2 : f.guard || !C.rail ? 1 : 3;

@@ -21,6 +21,12 @@ export const MECHS = {
     beats: ['suzume', 'mozu'], loses: ['kasasagi', 'yodaka'], why: '射程と火力で鈍い相手を外から崩す。踏みつけで刀も寄せつけない',
     snipe: { dmg: 74, wind: .46, rec: .28, end: .44, cd: 1.8, speed: 420, st: 60 }, stomp: { dmg: 64, wind: .3, rec: .3, end: .5, cd: 2.1, range: 16.5, st: 110 }, missile: { dmg: 13, n: 24, cd: 12, speed: 70, st: 8 }, seeker: { dmg: 20, n: 4, cd: 4.5, speed: 85, st: 9 }, siege: { drain: 5, cut: .62, st: .35 },
     keys: { a: '肩の長距離砲', b: '踏みつけ（全方位）', q: '四脚固定（押し続け。硬くなり連射が速い）', e: '全身ミサイル', r: '小型誘導弾' } },
+  haya: { name: 'ハヤブサ', cost: 350, code: 'HYB-00', role: '光線銃・光の剣・翼の盾', hp: 1610, spd: 35, turn: 5.8, poise: 54, r: 3.8, h: 19, color: '#ffd83a',
+    beats: ['kasasagi', 'yodaka'], loses: ['suzume', 'mimizuku'], why: '翼で受けて突風で押し返し、すばやく斬りこむ。大砲の重い一撃は受けきれない',
+    rifle: { dmg: 62, wind: .15, rec: .12, end: .28, cd: .9, speed: 340, st: 30 }, combo: { dmg: [31, 31, 66], wind: [.18, .15, .27], act: .09, rec: .14, end: .46, range: 15.5, st: 24 }, vulcan: { dmg: 3.2, rate: .06, speed: 230, st: 1.2, drain: 9 }, burst: { dmg: 40, wind: .40, end: .30, range: 15, st: 60, cd: 18, last: 8, spd: 1.3, pow: 1.15, load: .6 },
+    guard: { arc: 1.45, drain: 9, per: .06, move: .7, cut: .16 }, flap: { dmg: 26, gain: .9, max: 110, wind: .08, end: .34, range: 17, st: 64, push: 62, cd: 1.2 },
+    fly: { climb: 17, glide: 6, h: 13, max: 40, up: 38, down: 42, move: 1.6, crash: 120, hurt: 80 }, stoop: { dmg: 120, wind: .14, cd: 2.6, range: 13, st: 80, h: 18 },
+    keys: { a: '光線銃', b: '光の剣（連打。飛んでいる間は急降下斬り）', q: '翼の盾（押し続け。離すと突風で反撃。全開放中は飛ぶ）', e: '全開放（8秒間、速く強くなり空も飛べる）', r: '頭部機関砲（押し続け）' } },
 };
 export const OW = { 1: { key: 'rail', name: '長嘴（レール砲）' }, 2: { key: 'pile', name: '破城杭（パイル）' }, 3: { key: 'gat', name: '嵐籠（三連ガトリング）' } };
 // 戦場: R=半径 cover=[x, z, 半径, 高さ] 見た目は maps.js

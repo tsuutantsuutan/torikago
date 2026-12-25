@@ -4,7 +4,7 @@ import { AI } from './ai.js';
 import { cfg, keyName } from './settings.js';
 import { ic } from './icons.js';
 const $ = q => document.querySelector(q), NO = { mx: 0, mz: 0 }, caps = a => cfg.keys[a].filter(Boolean).map(c => `<kbd>${keyName(c)}</kbd>`).join('<i>か</i>') || '<kbd>未設定</kbd>';
-const HOLD = { ring: ['押している間、前からの弾を消す。', '防壁を張りつづける'], shield: ['押している間、前からの攻撃を大きく減らす。', '盾を構えつづける'], spin: ['押している間、前からの軽い弾を切り落とす。', '回転ガードをつづける'], siege: ['足を固定する。硬くなり、大砲を速く撃てる。', '固定をつづける'] };
+const HOLD = { ring: ['押している間、前からの弾を消す。', '防壁を張りつづける'], shield: ['押している間、前からの攻撃を大きく減らす。', '盾を構えつづける'], spin: ['押している間、前からの軽い弾を切り落とす。', '回転ガードをつづける'], wing: ['押している間、翼を前に閉じて攻撃を受け止める。離すと突風が出て、受けた分だけ強く押し返す。', '翼を閉じて受け、離して押し返す'], siege: ['足を固定する。硬くなり、大砲を速く撃てる。', '固定をつづける'] };
 export class Tutorial {
   // h = { S, me, play(音), msg(字, 色, 秒), quit() }
   constructor(h) {
@@ -19,7 +19,7 @@ export class Tutorial {
     const near = v => MOVES[v].rng?.[1] < 30 ? '近づいてから使おう。' : '離れていても届く。';
     if (M.a) { const q = did('a', 170); add(`主武器　${MOVES[M.a].s}`, `${near(M.a)}押しつづけるか連打で、訓練機1に当てよう。`, ['a'], MOVES[M.a].ic, q.f, { ...q, goal: '当ててゲージを満たす' }); }
     if (M.b) { const q = did('b', 90); add(`副武器　${MOVES[M.b].s}`, `${near(M.b)}`, ['b'], MOVES[M.b].ic, q.f, { reset: q.reset, goal: '訓練機1に当てる' }); }
-    if (HOLD[M.q]) { let t = 0; const [d, g] = HOLD[M.q]; add(`防御　${MOVES[M.q].s}`, M.q === 'siege' ? d : d + '訓練機1が撃ってくるので受けてみよう。', ['q'], MOVES[M.q].ic, (I, ev, dt) => { if (u.guard || u.siege) t += dt; return t / 2.2; }, { goal: g, fire: M.q !== 'siege' }); }
+    if (HOLD[M.q]) { let t = 0, fl = 0; const [d, g] = HOLD[M.q]; add(`防御　${MOVES[M.q].s}`, M.q === 'siege' ? d : d + '訓練機1が撃ってくるので受けてみよう。', ['q'], MOVES[M.q].ic, (I, ev, dt) => { if (u.guard || u.siege) t += dt; if (M.q === 'wing') { fl += ev.some(e => e.t === 'flap' && e.u === u.i); return Math.min(1, t / 1.2) * .7 + (fl ? .3 : 0); } return t / 2.2; }, { goal: g, fire: M.q !== 'siege' }); }
     if (M.q === 'fly') {
       add('飛ぶ', '押すと飛び立ち、押している間は昇る。離すとその高さで滑空する。', ['q'], 'fly', () => u.y / 22, { goal: '高度22まで昇る', air: true });
       { const q = did('a', 60); add('空からの攻撃　羽根弾', '飛んだまま押しつづけると連射できる。落ちたらまた飛び立とう。', ['a'], 'feather', (I, ev, dt) => q.f(I, u.y > 3 ? ev : [], dt), { reset: q.reset, goal: '空中から当てる', air: true }); }
@@ -27,6 +27,7 @@ export class Tutorial {
       add('着地', '押すと降りる。飛行中に続けて攻撃を受けると墜落するので、危ないときは早めに降りよう。', ['dn'], 'stomp', () => u.y < .5 && !u.fly ? 1 : 0, { goal: '地面に降りる' });
     }
     if (M.e) { let n = 0; add(`必殺技　${MOVES[M.e].s}`, '強いけれど、次に使えるまで時間がかかる。右下の武器の欄で残り時間が分かる。', ['e'], MOVES[M.e].ic, (I, ev) => { n += ev.some(e => e.t === 'act' && e.u === u.i && this.key === 'e'); return n; }, { goal: '1回つかう', ready: true }); }
+    if (M.q === 'wing' && M.e === 'burst') { let n = 0; add('飛んで急降下', `全開放の間は、防御のボタンで空へ飛べる。高く上がったら 副武器のボタンで急降下斬り。`, ['q', 'b'], 'dive', (I, ev) => { if (!u.act && !u.bst) { u.bst = u.d.burst.last; u.en = 100; } n += ev.some(e => e.t === 'act' && e.u === u.i && e.name === 'dive'); return n; }, { goal: '1回つかう', air: true, go: () => { u.bst = u.d.burst.last; u.en = 100; u.cd = {}; } }); }
     if (M.r === 'swap' || M.r === 'morph') { let n = 0; add(M.r === 'morph' ? '変形' : '武器替え', M.r === 'morph' ? '押すたびに、大剣・断ち鋏・レール砲と形が変わる。変形しながら周りも斬れる。1・2・3 で直接えらぶこともできる。' : '押すたびに持ち替える。1・2・3 で直接えらぶこともできる。', ['r'], 'swap', (I, ev) => { n += ev.filter(e => e.t === 'swap' && e.u === u.i).length; return n / 2; }, { goal: '2回持ち替える' }); }
     else if (M.r) { let n = 0; add(`サブ武器　${MOVES[M.r].s}`, near(M.r), ['r'], MOVES[M.r].ic, (I, ev) => { n += ev.some(e => e.t === 'act' && e.u === u.i && this.key === 'r'); return n; }, { goal: '1回つかう', ready: true }); }
     add('狙いを替える', '敵が2機いる。押すたびに、狙う相手が切り替わる。', ['tg'], 'foe', () => u.tgt === 2 ? 1 : 0, { goal: '訓練機2を狙う', go: () => { u.tgt = 1; } });

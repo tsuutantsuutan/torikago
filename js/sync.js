@@ -10,7 +10,7 @@ export const packI = I => [Math.round((I.mx || 0) * 100), Math.round((I.mz || 0)
 export const openI = A => { const n = i => Number.isFinite(A?.[i]) ? A[i] : 0, c = v => Math.max(-1, Math.min(1, v / 100)), o = { mx: c(n(0)), mz: c(n(1)), sw: n(3) === 9 ? true : [1, 2, 3].includes(n(3)) ? n(3) : false, tg: n(4) ? 1 : 0, nav: n(5) ? 1 : 0 }; BIT.forEach((k, i) => { o[k] = !!(n(2) >> i & 1); }); return o; };
 const both = (a, b) => { const o = { ...b }; for (const k of [...BIT, 'sw', 'tg', 'nav']) o[k] = b[k] || a[k]; return o; };
 // ---- 戦場の状態を、送れる形へ
-const DOWN = new Set(['stun', 'inv', 'noStun', 'dashCd', 'db', 'bb', 'dash', 'enWait', 'wait', 'safe', 'hs', 'pull']), SKIP = new Set(['i', 'team', 'd', 'way', 'next', 'from', 'hold', 'part', 'grp', 'calm', 'act', 'cd']), PSKIP = new Set([...SKIP, 'x', 'y', 'z', 'yaw', 'vx', 'vz', 'k', 'prev']);
+const DOWN = new Set(['stun', 'inv', 'noStun', 'dashCd', 'db', 'bb', 'dash', 'enWait', 'wait', 'safe', 'hs', 'pull', 'bst']), SKIP = new Set(['i', 'team', 'd', 'way', 'next', 'from', 'hold', 'part', 'grp', 'calm', 'act', 'cd']), PSKIP = new Set([...SKIP, 'x', 'y', 'z', 'yaw', 'vx', 'vz', 'k', 'prev']);
 function deep(v, ref) {   // 入れ子をそのまま写す。脚や予告への参照は番号にする
   if (typeof v === 'number') return Number.isFinite(v) ? rd(v) : 0; if (v === null || typeof v !== 'object') return v; if (ref) { const r = ref(v); if (r) return r; }
   if (v instanceof Set) return { $s: [...v] }; if (Array.isArray(v)) return v.map(q => deep(q, ref) ?? null); const o = {}; for (const k in v) if (v[k] !== undefined && typeof v[k] !== 'function') o[k] = deep(v[k], ref); return o;
@@ -75,7 +75,7 @@ export class Host {
   rekey(far) { (far ? this.far : this.near).key = true; }
 }
 // 自分の動きの音や光は手もとの計算ですぐ出し、残りは部屋主の知らせで出す
-const MINE = new Set(['act', 'slash', 'pile', 'dash', 'swap', 'fly', 'land', 'touch', 'stomp', 'shot', 'nav', 'morph', 'snip', 'whip', 'lash', 'bite', 'gyro', 'dizzy', 'bump', 'hop', 'pound', 'gust', 'peck', 'snatch', 'toss', 'blast']), FREE = new Set(['spark', 'dust']);
+const MINE = new Set(['act', 'slash', 'pile', 'dash', 'swap', 'fly', 'land', 'touch', 'stomp', 'shot', 'nav', 'morph', 'snip', 'whip', 'lash', 'bite', 'gyro', 'dizzy', 'bump', 'hop', 'pound', 'gust', 'peck', 'snatch', 'toss', 'blast', 'burst', 'calm', 'flap']), FREE = new Set(['spark', 'dust']);
 export class Guest {
   constructor(S, me) { S.guest = true; this.S = S; this.me = me; this.seq = 0; this.pend = []; this.out = []; this.base = null; this.n = 0; this.shots = new Map(); this.evq = []; this.fresh = false; this.over = null; this.off = new Map(); this.hits = []; this.lead = 0; this.err = 0; this.need = false; }
   recv(m) {

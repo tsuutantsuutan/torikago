@@ -158,7 +158,7 @@ export class Raid extends Sim {
   }
 }
 // 味方の CPU: 撃ち合いは AI のまま、予告をよけ・熱波では防壁に隠れ・壊す部位を分担する
-const FAR = { kasasagi: ['turL', 'turR', 'legL', 'head'], mimizuku: ['turR', 'turL', 'legR', 'head'], suzume: ['legR', 'legL', 'head'], mozu: ['legL', 'legR'], yodaka: ['legR', 'legL', 'turR'] };
+const FAR = { kasasagi: ['turL', 'turR', 'legL', 'head'], mimizuku: ['turR', 'turL', 'legR', 'head'], suzume: ['legR', 'legL', 'head'], mozu: ['legL', 'legR'], yodaka: ['legR', 'legL', 'turR'], haya: ['turR', 'legR', 'legL', 'head'] };
 export class RaidAI extends ZoneAI {
   constructor(i, lv) { super(i, lv); this.pt = 0; this.dg = 0; }
   goalPart(S, u) { const P = S.P; if (S.open(P.core)) return P.core; const k = MECHS[u.k].custom ? MECHS[u.k].p?.torso || 'suzume' : u.k; let b = null, bs = 1e9; (FAR[k] || FAR.suzume).flatMap(n => P[n] ? [P[n]] : n[0] === 'l' ? S.legList() : []).forEach((p, i) => { if (!S.open(p)) return; if (p.grp === 'leg' && !P.legR) i = 1; const s = i * 22 + dist(p, u) * .35 + S.rnd() * 20 - (p.grp === 'leg' ? (1 - p.hp / p.d.hp) * 40 : 0); if (s < bs) { bs = s; b = p; } }); return b || S.foe(u); }

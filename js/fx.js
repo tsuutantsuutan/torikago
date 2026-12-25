@@ -13,6 +13,8 @@ export class FX {
     this.make = {
       gold: () => grp(rod(.2, 17, glow('#fff0c0', 3.4)), rod(.62, 18, glow('#ff9a1c', 1, .36))),
       beam: () => grp(rod(.16, 17, glow('#9ffff4', 3.2)), rod(.5, 18, glow('#12d8c4', .9, .32))),
+      lbeam: () => grp(rod(.20, 15, glow('#fffbe8', 4)), rod(.62, 16, glow('#ffc420', 1.1, .36))),
+      lbeam2: () => grp(rod(.36, 20, glow('#fffdf0', 5)), rod(1.05, 22, glow('#ffc420', 1.3, .40)), rod(1.7, 12, glow('#ff8a1e', .6, .20), .2)),
       bullet: () => grp(rod(.13, 5, glow('#ffd070', 4)), rod(.32, 6, glow('#ff7a20', .8, .35))),
       rail: () => grp(rod(.4, 34, glow('#fff0c8', 5)), rod(1.2, 36, glow('#ff8a28', 1.3, .4))),
       knife: () => { const m = new THREE.Mesh(kn, new THREE.MeshStandardMaterial({ color: '#cfd4d8', metalness: .9, roughness: .25, emissive: '#7dff1e', emissiveIntensity: .7 })); return grp(m, rod(.16, 6, glow('#9dff3a', 1, .4), .02)); },
@@ -73,6 +75,10 @@ void main(){vec2 u=p.xy*1.15,r=vec2(1.,1.7320508),h=r*.5,a=mod(u,r)-h,b=mod(u-h,
 }
 export function swordEdge() {   // 大剣の光の縁（槍を握る手に付く）
   const pf = [[-1.28, 12.2], [-1.44, 18.8], [-1.02, 20.8], [0, 25.4], [.9, 20.8], [1.16, 18.9], [1.06, 12.4]].map(([z, y]) => new V(0, y, -z)), g = new THREE.Group(); for (let i = 0; i < 6; i++) { const a = pf[i], b = pf[i + 1], L = a.distanceTo(b), m = new THREE.Mesh(new THREE.BoxGeometry(.1, .16, L), new THREE.MeshBasicMaterial({ color: C('#7dfff0').multiplyScalar(2.6) })); m.position.lerpVectors(a, b, .5); m.lookAt(b); const h = new THREE.Mesh(new THREE.BoxGeometry(.24, .7, L), new THREE.MeshBasicMaterial({ color: '#0cb8aa', transparent: true, opacity: .4, blending: THREE.AdditiveBlending, depthWrite: false })); m.add(h); g.add(m); } return g;
+}
+export function saber(col, L = 10.5) {   // 光の剣: 白い芯を色の光が二重に包む。先は丸く細る
+  const g = new THREE.Group(), pr = r => new THREE.LatheGeometry([[0, 0], [r * .8, .05], [r, .5], [r, L * .80], [r * .72, L * .93], [0, L]].map(a => new THREE.Vector2(...a)), 14);
+  for (const [r, c, k, a] of [[.13, '#fffbea', 5, 1], [.30, col, 1.5, .5], [.62, col, .55, .28]]) { const m = new THREE.Mesh(pr(r), new THREE.MeshBasicMaterial({ color: C(c).multiplyScalar(k), transparent: a < 1, opacity: a, depthWrite: a === 1, blending: a < 1 ? THREE.AdditiveBlending : THREE.NormalBlending })); m.name = 'saber'; g.add(m); } g.visible = false; return g;
 }
 export function jetFlame(col) {   // 噴射炎（下向き）
   const U = { c: { value: C(col) }, t: { value: Math.random() * 9 } }, m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: 2, vertexShader: 'varying float y;varying vec3 n,v;varying vec2 q;void main(){y=-position.y/7.;q=position.xz;vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform vec3 c;uniform float t;varying float y;varying vec3 n,v;varying vec2 q;void main(){float e=clamp(abs(dot(normalize(n+1e-5),normalize(v))),0.,1.);float r=clamp(1.-y,0.,1.),w=.5+.5*sin(y*30.-1.2),f=.8+.2*sin(y*17.-t*60.+q.x*9.);float a=(pow(r,2.2)*pow(e+1e-4,1.6)*.7+pow(r,3.)*pow(e+1e-4,5.)*(.5+.9*w))*f*smoothstep(0.,.03,y);vec3 k=mix(c,vec3(1.,.97,.9),clamp(pow(e+1e-4,4.)*pow(r,2.)*1.1,0.,1.));gl_FragColor=vec4(k*a*1.7,1.);}' });

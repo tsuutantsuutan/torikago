@@ -1,7 +1,7 @@
 // 部屋と通信。まず公開の中継所（MQTT）で相手を見つけ、できれば直結（WebRTC）に切り替える。直結できない回線でも中継のまま遊べる
 //  試験用: ?mock=80 で同じパソコンの中だけ（片道80ms）、?rtc=0 で直結を使わない
 const Q = new URLSearchParams(location.search), MOCK = Q.has('mock') ? +Q.get('mock') || 0 : -1, NORTC = Q.get('rtc') === '0';
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ROOT = 'tkg5/', ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ROOT = 'tkg6/', ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
 export const MAXP = 12;   // 1部屋の人数（部屋主もふくむ）
 const AB = 'ABCDEFGHJKLMNPQRTUVWXY346789', rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => AB[v % AB.length]).join('');
 export const okCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5), okName = s => String(s || '').replace(/[<>&"'`]/g, '').trim().slice(0, 8);
